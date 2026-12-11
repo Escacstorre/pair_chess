@@ -279,11 +279,13 @@ class Torneig {
   List<Equip> equips;
   List<Ronda> rondes;
 
-  /// Torneig per defecte: tots contra tots (Berger), 4 taulers, 5 equips
-  /// amb número de sorteig 1..5 i noms buits (són opcionals: mana el número).
+  /// Torneig per defecte: tots contra tots (Berger), 5 equips amb número
+  /// de sorteig 1..5 i tants taulers com equips (el màxim; es pot reduir).
+  /// Els noms són buits: són opcionals, mana el número.
   factory Torneig.nou() => Torneig(
     sistema: Sistema.berger,
-    equips: [for (var i = 1; i <= 5; i++) Equip.buit('e$i', i, 4)],
+    taulers: 5,
+    equips: [for (var i = 1; i <= 5; i++) Equip.buit('e$i', i, 5)],
   );
 
   static const versio = 1;

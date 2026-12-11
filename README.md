@@ -51,7 +51,7 @@ Exemple amb 5 equips:
 
 ### Colors i localia
 
-L'equip local juga amb blanques als taulers senars (1, 3, 5…) i amb negres als parells. El motor equilibra perquè cap equip acumuli massa rondes com a local.
+L'equip local juga amb blanques als taulers senars (1, 3, 5…) i amb negres als parells; el visitant, a l'inrevés. Entre rondes, els colors de cada jugador s'alternen: qui juga de blanc al tauler 1 una ronda, juga de negre a la següent (i el tauler 2 sempre al revés del tauler 1). El motor tria la localia buscant aquesta alternança ronda a ronda —al Berger, mirant també la ronda següent— i només la trenca quan el calendari obliga dos equips que venen de ser locals a enfrontar-se entre ells. El nombre d'equips i de rondes no té tope (les rondes del Berger surten per fórmula: n−1 amb n parell, n amb n senar); els taulers per encontre tenen com a màxim tants com equips, neixen amb aquest màxim i només es poden reduir.
 
 ## Puntuació i classificació (valors per defecte)
 

@@ -270,6 +270,49 @@ void main() {
       expect((equips[1] as List)[3], 'Jugador 1.1');
     });
 
+    test('els colors del tauler 1 s\'alternen entre rondes (Berger 5)', () {
+      final t = Torneig.nou();
+      generaBerger(t);
+      // Local = blanc al tauler 1 (i negre al 2); visitant, al revés.
+      // Cada equip ha d'alternar localia entre rondes jugades tant com
+      // el calendari permet: la primera transició ha de ser perfecta.
+      final seq = <String, List<bool>>{};
+      for (final ronda in t.rondes) {
+        for (final e in ronda.encontres) {
+          (seq[e.equipLocalId] ??= []).add(true);
+          (seq[e.equipVisitantId] ??= []).add(false);
+        }
+      }
+      var repeticions = 0;
+      for (final s in seq.values) {
+        expect(s.length, 4, reason: 'cada equip juga 4 encontres');
+        expect(s[1], isNot(s[0]), reason: 'ronda 1 -> 2: alterna sempre');
+        for (var i = 1; i < s.length; i++) {
+          if (s[i] == s[i - 1]) repeticions++;
+        }
+      }
+      expect(repeticions, lessThanOrEqualTo(3));
+    });
+
+    test('taulers: el màxim són tants com equips, i només es pot baixar', () {
+      final t = Torneig.nou(); // 5 equips, neix amb 5 taulers (el màxim)
+      expect(t.taulers, maxTaulers(t));
+      ajustaTaulers(t, 99);
+      expect(t.taulers, 5);
+      ajustaTaulers(t, 2);
+      expect(t.taulers, 2);
+      expect(t.equips.first.jugadors.length, 2);
+    });
+
+    test('sense tope: 30 equips Berger = 29 rondes per fórmula', () {
+      final t = Torneig(sistema: Sistema.berger, taulers: 1);
+      ajustaEquips(t, 30);
+      final rondes = generaBerger(t);
+      expect(rondes.length, 29); // n-1 amb n parell, sense descansos
+      expect(rondes.first.encontres.length, 15);
+      expect(rondes.every((r) => r.equipDescansaId == null), isTrue);
+    });
+
     test('amb noms escrits, les etiquetes són els noms', () {
       final t = torneigAmbEquips(3);
       expect(etiquetaEquip(t, t.equips[1]), 'Equip 2');

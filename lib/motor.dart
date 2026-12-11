@@ -3,7 +3,7 @@ import 'dart:math';
 import 'models.dart';
 
 // ---------------------------------------------------------------------------
-// Ajustos y validación
+// Ajustos y validació
 // ---------------------------------------------------------------------------
 
 String _nouIdEquip(Torneig t) {
@@ -33,12 +33,25 @@ void ajustaEquips(Torneig t, int numEquips) {
   if (t.equips.length > numEquips) {
     t.equips.length = numEquips;
   }
+  if (t.taulers > maxTaulers(t)) t.taulers = maxTaulers(t);
   for (final e in t.equips) {
     ajustaJugadors(e, t.taulers);
   }
 }
 
-/// Asigna los números 1..n al azar (sorteo). Devuelve los números asignados
+/// Nombre màxim de taulers per encontre: tants com equips hi ha.
+/// Per defecte el torneig neix amb aquest màxim i només es pot reduir.
+int maxTaulers(Torneig t) => t.equips.isEmpty ? 1 : t.equips.length;
+
+/// Fixa els taulers per encontre, sempre entre 1 i [maxTaulers].
+void ajustaTaulers(Torneig t, int n) {
+  t.taulers = n.clamp(1, maxTaulers(t));
+  for (final e in t.equips) {
+    ajustaJugadors(e, t.taulers);
+  }
+}
+
+/// Assigna els números 1..n a l'atzar (sorteig). Retorna els números assignats
 /// en l'ordre de la llista d'equips.
 List<int> assignaNumerosSorteig(List<Equip> equips, [Random? random]) {
   final rnd = random ?? Random();
@@ -227,19 +240,35 @@ class _EquilibriLocalia {
   final locals = <String, int>{};
   final visitants = <String, int>{};
 
+  final ultimaLocalia = <String, bool>{};
+
   void registra(String local, String visitant) {
     locals[local] = (locals[local] ?? 0) + 1;
     visitants[visitant] = (visitants[visitant] ?? 0) + 1;
+    ultimaLocalia[local] = true;
+    ultimaLocalia[visitant] = false;
   }
 
   int _nLocals(String id) => locals[id] ?? 0;
   int _nVisitants(String id) => visitants[id] ?? 0;
 
-  /// Elige quién juega de local minimizando el desequilibrio casa/fuera.
-  (Equip, Equip) assigna(Equip a, Equip b) {
-    int cost(Equip local, Equip visitant) =>
+  bool? ultimLocalDe(String id) => ultimaLocalia[id];
+
+  /// Cost de fer jugar de local [local] contra [visitant]: desequilibri
+  /// casa/fora + penalització per repetir localia respecte a la darrera
+  /// ronda jugada (els colors del tauler 1 s'han d'alternar cada ronda:
+  /// blanc, negre, blanc…; i el tauler 2 sempre al revés del tauler 1).
+  int cost(Equip local, Equip visitant) {
+    var c =
         ((_nLocals(local.id) + 1 - _nVisitants(local.id)).abs()) +
         ((_nLocals(visitant.id) - (_nVisitants(visitant.id) + 1)).abs());
+    if (ultimaLocalia[local.id] == true) c += 10;
+    if (ultimaLocalia[visitant.id] == false) c += 10;
+    return c;
+  }
+
+  /// Tria qui juga de local minimitzant el cost (alternança primer).
+  (Equip, Equip) assigna(Equip a, Equip b) {
     if (cost(a, b) <= cost(b, a)) return (a, b);
     return (b, a);
   }
@@ -287,7 +316,7 @@ List<Ronda> generaBerger(Torneig t) {
       parelles.add((a, b));
     }
     definicions.add((parelles: parelles, descansa: descansa));
-    // Rotación circular: el primero se queda fijo, el resto gira a la derecha.
+    // Rotació circular: el primer es queda fix, la resta gira a la dreta.
     final fix = arr[0];
     final cua = arr.sublist(1);
     cua.insert(0, cua.removeLast());
@@ -296,26 +325,71 @@ List<Ronda> generaBerger(Torneig t) {
 
   final rondes = <Ronda>[];
   final resoltesAnada = <List<(Equip, Equip)>>[];
+
+  // Mirada a la ronda següent: en triar la localia d'aquesta ronda, penalitza
+  // les orientacions que la ronda que ve forçarien a repetir colors (dos
+  // equips amb la mateixa localia que s'hi enfronten no poden alternar tots dos).
+  (Equip, Equip) assignaAmbMirada(
+    int indexRonda,
+    Equip a,
+    Equip b,
+    Map<String, bool> decidides,
+  ) {
+    String? seguentRivalDe(String id) {
+      if (indexRonda + 1 >= definicions.length) return null;
+      for (final (x, y) in definicions[indexRonda + 1].parelles) {
+        if (x.id == id) return y.id;
+        if (y.id == id) return x.id;
+      }
+      return null;
+    }
+
+    bool? estatDespresDeRonda(String id, Equip loc, Equip vis) {
+      if (decidides.containsKey(id)) return decidides[id];
+      if (id == loc.id) return true;
+      if (id == vis.id) return false;
+      return localia.ultimLocalDe(id);
+    }
+
+    int puntuacio(Equip loc, Equip vis) {
+      var p = localia.cost(loc, vis);
+      for (final e in [loc, vis]) {
+        final rival = seguentRivalDe(e.id);
+        if (rival == null) continue;
+        final estatRival = estatDespresDeRonda(rival, loc, vis);
+        if (estatRival != null && estatRival == (e.id == loc.id)) p += 5;
+      }
+      return p;
+    }
+
+    return puntuacio(a, b) <= puntuacio(b, a) ? (a, b) : (b, a);
+  }
+
   List<(Equip, Equip)> afegeix(
     List<(Equip, Equip)> parelles,
     Equip? descansa,
-    bool inverteix,
-  ) {
+    bool inverteix, [
+    int? indexRonda,
+  ]) {
     var taula = 1;
     final encontres = <Encontre>[];
     final resoltes = <(Equip, Equip)>[];
+    final decidides = <String, bool>{};
     for (final (a, b) in parelles) {
       Equip local;
       Equip visitant;
       if (inverteix) {
-        // La segunda vuelta invierte la localía de la primera: hay que
-        // reproducir la misma elección que se hizo entonces. Como
-        // _EquilibriLocalia ya lleva el registro de la ida, damos la vuelta.
+        // La segona volta inverteix la localia de la primera, tal com va
+        // quedar resolta a l'anada.
         local = b;
         visitant = a;
+      } else if (indexRonda != null) {
+        (local, visitant) = assignaAmbMirada(indexRonda, a, b, decidides);
       } else {
         (local, visitant) = localia.assigna(a, b);
       }
+      decidides[local.id] = true;
+      decidides[visitant.id] = false;
       resoltes.add((local, visitant));
       localia.registra(local.id, visitant.id);
       encontres.add(_creaEncontre(t, local, visitant, taula++));
@@ -330,17 +404,17 @@ List<Ronda> generaBerger(Torneig t) {
     return resoltes;
   }
 
-  for (final def in definicions) {
-    resoltesAnada.add(afegeix(def.parelles, def.descansa, false));
+  for (var i = 0; i < definicions.length; i++) {
+    resoltesAnada.add(
+      afegeix(definicions[i].parelles, definicions[i].descansa, false, i),
+    );
   }
   if (t.anadaTornada) {
-    // La vuelta recibe las parejas ya resueltas de la ida y las invierte.
+    // La tornada rep les parelles ja resoltes de l'anada i les inverteix.
     for (var i = 0; i < definicions.length; i++) {
       afegeix(resoltesAnada[i], definicions[i].descansa, true);
     }
   }
-  // Referencia para que el compilador no se queje de variables usadas solo
-  // con fines de documentación.
   assert(idPerNum.isNotEmpty);
   t.rondes = rondes;
   return rondes;

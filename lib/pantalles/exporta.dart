@@ -23,17 +23,44 @@ class ExportaPantalla extends StatefulWidget {
 class _ExportaPantallaState extends State<ExportaPantalla> {
   static final _json = JsonEncoder.withIndent('  ');
 
-  void _desc() => descarregaText(
-    'torneig.json',
-    _json.convert(widget.torneig.toJson()),
-    'application/json',
-  );
+  void _avisa(String missatge) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(missatge)));
+  }
 
-  void _descPairChess() => descarregaText(
-    'pair_chess.json',
-    _json.convert(exportacioPublicacio(widget.torneig)),
-    'application/json',
-  );
+  void _desc() {
+    try {
+      descarregaText(
+        'torneig.json',
+        _json.convert(widget.torneig.toJson()),
+        'application/json',
+      );
+      _avisa(
+        'S\'ha descarregat torneig.json. Guarda\'l per continuar un altre dia.',
+      );
+    } catch (e) {
+      _avisa('No s\'ha pogut descarregar: $e');
+    }
+  }
+
+  void _descPairChess() {
+    if (widget.torneig.rondes.isEmpty) {
+      _avisa('Primer genera el calendari a la pantalla Rondes.');
+      return;
+    }
+    try {
+      descarregaText(
+        'pair_chess.json',
+        _json.convert(exportacioPublicacio(widget.torneig)),
+        'application/json',
+      );
+      _avisa(
+        'S\'ha descarregat pair_chess.json. Mou-lo a la carpeta de Drive.',
+      );
+    } catch (e) {
+      _avisa('No s\'ha pogut descarregar: $e');
+    }
+  }
 
   Future<void> _importa() async {
     String? text;
@@ -137,7 +164,7 @@ class _ExportaPantallaState extends State<ExportaPantalla> {
               'Aquesta eina no desa res sense aquest fitxer.',
           [
             FilledButton.icon(
-              onPressed: t.equips.isEmpty ? null : _desc,
+              onPressed: _desc,
               icon: const Icon(Icons.download),
               label: const Text('Descarregar torneig (JSON)'),
               style: FilledButton.styleFrom(
@@ -164,7 +191,7 @@ class _ExportaPantallaState extends State<ExportaPantalla> {
               'notícia les mostra automàticament.',
           [
             FilledButton.icon(
-              onPressed: t.rondes.isEmpty ? null : _descPairChess,
+              onPressed: _descPairChess,
               icon: const Icon(Icons.public),
               label: const Text('Descarregar pair_chess.json'),
               style: FilledButton.styleFrom(

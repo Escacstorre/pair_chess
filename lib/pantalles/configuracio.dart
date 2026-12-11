@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../estils.dart';
 import '../models.dart';
@@ -19,18 +20,86 @@ class ConfiguracioPantalla extends StatefulWidget {
 
 class _ConfiguracioPantallaState extends State<ConfiguracioPantalla> {
   late int _numEquips;
+  late final TextEditingController _cEquips;
+  late final TextEditingController _cTaulers;
+  late final TextEditingController _cRondes;
 
   @override
   void initState() {
     super.initState();
-    _numEquips = widget.torneig.equips.isEmpty
-        ? 5
-        : widget.torneig.equips.length;
+    final t = widget.torneig;
+    _numEquips = t.equips.isEmpty ? 5 : t.equips.length;
+    _cEquips = TextEditingController(text: '$_numEquips');
+    _cTaulers = TextEditingController(text: '${t.taulers}');
+    _cRondes = TextEditingController(text: '${t.rondesPrevistes}');
+  }
+
+  @override
+  void dispose() {
+    _cEquips.dispose();
+    _cTaulers.dispose();
+    _cRondes.dispose();
+    super.dispose();
   }
 
   void _canvi() {
     widget.onChanged();
     setState(() {});
+  }
+
+  /// Camp numèric amb botons +/-; sense màxim si [maxim] és null
+  /// (equips i rondes creixen per fórmula, sense tope).
+  Widget _campNumeric({
+    required String etiqueta,
+    required int valor,
+    required int minim,
+    int? maxim,
+    required TextEditingController controlador,
+    required ValueChanged<int> onChanged,
+  }) {
+    final t = widget.torneig;
+    int limita(int n) =>
+        maxim == null ? (n < minim ? minim : n) : n.clamp(minim, maxim);
+    void aplica(int n) {
+      final limitada = limita(n);
+      controlador.text = '$limitada';
+      onChanged(limitada);
+    }
+
+    return TextFormField(
+      controller: controlador,
+      enabled: !t.bloquejat,
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      decoration:
+          decoCamp(
+            etiqueta,
+            ajuda: maxim == null ? 'Sense límit' : 'Màxim: $maxim',
+          ).copyWith(
+            suffixIcon: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.remove_circle_outline, size: 20),
+                  onPressed: t.bloquejat || valor <= minim
+                      ? null
+                      : () => aplica(valor - 1),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.add_circle_outline, size: 20),
+                  onPressed: t.bloquejat || (maxim != null && valor >= maxim)
+                      ? null
+                      : () => aplica(valor + 1),
+                ),
+              ],
+            ),
+          ),
+      onChanged: (v) {
+        final n = int.tryParse(v);
+        if (n == null) return;
+        onChanged(limita(n));
+      },
+    );
   }
 
   @override
@@ -158,64 +227,48 @@ class _ConfiguracioPantallaState extends State<ConfiguracioPantalla> {
                 ),
               const SizedBox(height: 8),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: DropdownButtonFormField<int>(
-                      decoration: decoCamp('Taulers per encontre'),
-                      initialValue: t.taulers,
-                      items: [
-                        for (var n = 2; n <= 8; n++)
-                          DropdownMenuItem(value: n, child: Text('$n taulers')),
-                      ],
-                      onChanged: bloquejat
-                          ? null
-                          : (v) {
-                              if (v == null) return;
-                              t.taulers = v;
-                              for (final e in t.equips) {
-                                ajustaJugadors(e, v);
-                              }
-                              _canvi();
-                            },
+                    child: _campNumeric(
+                      controlador: _cTaulers,
+                      etiqueta: 'Taulers per encontre',
+                      valor: t.taulers,
+                      minim: 1,
+                      maxim: maxTaulers(t),
+                      onChanged: (v) {
+                        ajustaTaulers(t, v);
+                        _canvi();
+                      },
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: DropdownButtonFormField<int>(
-                      decoration: decoCamp('Nombre d\'equips'),
-                      initialValue: _numEquips,
-                      items: [
-                        for (var n = 2; n <= 20; n++)
-                          DropdownMenuItem(value: n, child: Text('$n equips')),
-                      ],
-                      onChanged: bloquejat
-                          ? null
-                          : (v) {
-                              if (v == null) return;
-                              setState(() => _numEquips = v);
-                              ajustaEquips(t, v);
-                              _canvi();
-                            },
+                    child: _campNumeric(
+                      controlador: _cEquips,
+                      etiqueta: 'Nombre d\'equips',
+                      valor: _numEquips,
+                      minim: 2,
+                      onChanged: (v) {
+                        setState(() => _numEquips = v);
+                        ajustaEquips(t, v);
+                        _canvi();
+                      },
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               if (t.sistema == Sistema.suis)
-                DropdownButtonFormField<int>(
-                  decoration: decoCamp('Rondes previstes'),
-                  initialValue: t.rondesPrevistes,
-                  items: [
-                    for (var n = 1; n <= 12; n++)
-                      DropdownMenuItem(value: n, child: Text('$n rondes')),
-                  ],
-                  onChanged: bloquejat
-                      ? null
-                      : (v) {
-                          if (v == null) return;
-                          t.rondesPrevistes = v;
-                          _canvi();
-                        },
+                _campNumeric(
+                  controlador: _cRondes,
+                  etiqueta: 'Rondes previstes',
+                  valor: t.rondesPrevistes,
+                  minim: 1,
+                  onChanged: (v) {
+                    t.rondesPrevistes = v;
+                    _canvi();
+                  },
                 )
               else
                 Text(

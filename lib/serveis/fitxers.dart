@@ -1,1 +1,1 @@
-export 'fitxers_stub.dart' if (dart.library.html) 'fitxers_web.dart';
+export 'fitxers_stub.dart' if (dart.library.js_interop) 'fitxers_web.dart';

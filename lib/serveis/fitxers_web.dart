@@ -40,14 +40,16 @@ Future<String?> triaArxiuText() {
 }
 
 void descarregaText(String nom, String contingut, String mime) {
-  final blob = html.Blob([contingut], mime);
+  final tipus = mime.contains('charset') ? mime : '$mime;charset=utf-8';
+  final blob = html.Blob([contingut], tipus);
   final url = html.Url.createObjectUrlFromBlob(blob);
   final a = html.AnchorElement(href: url)..download = nom;
   html.document.body?.append(a);
   a.click();
-  a.remove();
-  Future.delayed(
-    const Duration(seconds: 2),
-    () => html.Url.revokeObjectUrl(url),
-  );
+  // No retirar l'enllaç de seguida: alguns navegadors cancel·len la
+  // descàrrega si l'element desapareix del DOM just després del clic.
+  Future.delayed(const Duration(seconds: 3), () {
+    a.remove();
+    html.Url.revokeObjectUrl(url);
+  });
 }
