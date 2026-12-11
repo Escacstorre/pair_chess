@@ -20,7 +20,7 @@ class ClassificacioPantalla extends StatelessWidget {
       children: [
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: decoCard(),
+          decoration: decoTargeta(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -34,8 +34,8 @@ class ClassificacioPantalla extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               const Text(
-                'Puntos de equipo → puntos de tablero → Sonneborn-Berger → victorias. '
-                'El descanso puntúa como victoria de encuentro (2).',
+                'Punts d\'equip → punts de tauler → Sonneborn-Berger → victòries. '
+                'El descans compta com a victòria d\'encontre (2).',
                 style: TextStyle(fontSize: 13, color: textCol),
               ),
             ],
@@ -45,12 +45,12 @@ class ClassificacioPantalla extends StatelessWidget {
         if (!teResultats)
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: decoCard(),
-            child: const Text('Encara no hi ha cap encuentro complet.'),
+            decoration: decoTargeta(),
+            child: const Text('Encara no hi ha cap encontre complet.'),
           )
         else
           Container(
-            decoration: decoCard(),
+            decoration: decoTargeta(),
             padding: const EdgeInsets.all(8),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -60,12 +60,12 @@ class ClassificacioPantalla extends StatelessWidget {
                   DataColumn(label: Text('Nº')),
                   DataColumn(label: Text('Equip')),
                   DataColumn(label: Text('Pts equip')),
-                  DataColumn(label: Text('Pts tablero')),
+                  DataColumn(label: Text('Pts tauler')),
                   DataColumn(label: Text('G')),
                   DataColumn(label: Text('E')),
                   DataColumn(label: Text('P')),
                   DataColumn(label: Text('Descansos')),
-                  DataColumn(label: Text('Desempate')),
+                  DataColumn(label: Text('Desempat')),
                 ],
                 rows: [
                   for (var i = 0; i < files.length; i++)
@@ -86,7 +86,7 @@ class ClassificacioPantalla extends StatelessWidget {
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
-                        DataCell(Text(formatPunts(files[i].ptsTablero))),
+                        DataCell(Text(formatPunts(files[i].ptsTauler))),
                         DataCell(Text('${files[i].guanyats}')),
                         DataCell(Text('${files[i].empatats}')),
                         DataCell(Text('${files[i].perduts}')),

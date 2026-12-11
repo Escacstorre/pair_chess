@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Emparellador per equips per a tornejos d'escacs (suís i Berger).",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

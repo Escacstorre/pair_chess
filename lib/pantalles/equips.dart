@@ -28,7 +28,7 @@ class _EquipsPantallaState extends State<EquipsPantalla> {
   Widget build(BuildContext context) {
     final t = widget.torneig;
     for (final e in t.equips) {
-      ajustaJugadors(e, t.tableros);
+      ajustaJugadors(e, t.taulers);
     }
     final errors = valida(t);
     final sorteigBloquejat = t.sistema == Sistema.berger && t.rondes.isNotEmpty;
@@ -38,12 +38,12 @@ class _EquipsPantallaState extends State<EquipsPantalla> {
       children: [
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: decoCard(),
+          decoration: decoTargeta(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Equipos y jugadores',
+                'Equips i jugadors',
                 style: TextStyle(
                   fontSize: 19,
                   fontWeight: FontWeight.bold,
@@ -52,8 +52,8 @@ class _EquipsPantallaState extends State<EquipsPantalla> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Jugadores ordenados por tablero (el primero juega el tablero 1). '
-                'Hay ${t.tableros} tableros por encuentro.',
+                'Jugadores ordenados por tauler (el primero juega el tauler 1). '
+                'Hi ha ${t.taulers} taulers per encontre.',
                 style: const TextStyle(fontSize: 13, color: textCol),
               ),
               const SizedBox(height: 10),
@@ -78,7 +78,7 @@ class _EquipsPantallaState extends State<EquipsPantalla> {
                     style: FilledButton.styleFrom(backgroundColor: pri),
                   ),
                   const Text(
-                    'El número identifica cada equipo (1 contra 2, …) en los emparejamientos Berger.',
+                    'El número identifica cada equip (1 contra 2, …) en els emparellaments Berger.',
                     style: TextStyle(fontSize: 13, color: textCol),
                   ),
                 ],
@@ -90,7 +90,7 @@ class _EquipsPantallaState extends State<EquipsPantalla> {
         if (t.equips.isEmpty)
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: decoCard(),
+            decoration: decoTargeta(),
             child: const Text(
               'Encara no hi ha equips. A Configuració, tria el número d\'equips i es crearan les fitxes buides.',
             ),
@@ -103,7 +103,7 @@ class _EquipsPantallaState extends State<EquipsPantalla> {
         if (errors.isNotEmpty)
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: decoCard().copyWith(
+            decoration: decoTargeta().copyWith(
               color: vermell.withValues(alpha: .08),
             ),
             child: Column(
@@ -129,7 +129,7 @@ class _EquipsPantallaState extends State<EquipsPantalla> {
   Widget _targetaEquip(Torneig t, Equip e, int index) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: decoCard(),
+      decoration: decoTargeta(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -204,7 +204,7 @@ class _EquipsPantallaState extends State<EquipsPantalla> {
                   child: TextFormField(
                     key: ValueKey('equip-${e.id}-jugador-$b'),
                     initialValue: e.jugadors[b].nom,
-                    decoration: decoCamp('Jugador tablero ${b + 1}'),
+                    decoration: decoCamp('Jugador tauler ${b + 1}'),
                     onChanged: (v) {
                       e.jugadors[b].nom = v;
                       widget.onChanged();

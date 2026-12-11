@@ -8,7 +8,7 @@ const verd = Color(0xFF2E7D32);
 const taronja = Color(0xFFF9A825);
 const vermell = Color(0xFFC62828);
 
-BoxDecoration decoCard({double radi = 12}) => BoxDecoration(
+BoxDecoration decoTargeta({double radi = 12}) => BoxDecoration(
   color: Colors.white,
   borderRadius: BorderRadius.circular(radi),
   boxShadow: [

@@ -47,7 +47,7 @@ class _ConfiguracioPantallaState extends State<ConfiguracioPantalla> {
       children: [
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: decoCard(),
+          decoration: decoTargeta(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -137,20 +137,17 @@ class _ConfiguracioPantallaState extends State<ConfiguracioPantalla> {
                 children: [
                   Expanded(
                     child: DropdownButtonFormField<int>(
-                      decoration: decoCamp('Tableros por encuentro'),
-                      initialValue: t.tableros,
+                      decoration: decoCamp('Taulers per encontre'),
+                      initialValue: t.taulers,
                       items: [
                         for (var n = 2; n <= 8; n++)
-                          DropdownMenuItem(
-                            value: n,
-                            child: Text('$n tableros'),
-                          ),
+                          DropdownMenuItem(value: n, child: Text('$n taulers')),
                       ],
                       onChanged: bloquejat
                           ? null
                           : (v) {
                               if (v == null) return;
-                              t.tableros = v;
+                              t.taulers = v;
                               for (final e in t.equips) {
                                 ajustaJugadors(e, v);
                               }
@@ -161,11 +158,11 @@ class _ConfiguracioPantallaState extends State<ConfiguracioPantalla> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: DropdownButtonFormField<int>(
-                      decoration: decoCamp('Número de equipos'),
+                      decoration: decoCamp('Nombre d\'equips'),
                       initialValue: _numEquips,
                       items: [
                         for (var n = 2; n <= 20; n++)
-                          DropdownMenuItem(value: n, child: Text('$n equipos')),
+                          DropdownMenuItem(value: n, child: Text('$n equips')),
                       ],
                       onChanged: bloquejat
                           ? null
@@ -182,11 +179,11 @@ class _ConfiguracioPantallaState extends State<ConfiguracioPantalla> {
               const SizedBox(height: 12),
               if (t.sistema == Sistema.suis)
                 DropdownButtonFormField<int>(
-                  decoration: decoCamp('Rondas previstas'),
+                  decoration: decoCamp('Rondes previstes'),
                   initialValue: t.rondesPrevistes,
                   items: [
                     for (var n = 1; n <= 12; n++)
-                      DropdownMenuItem(value: n, child: Text('$n rondas')),
+                      DropdownMenuItem(value: n, child: Text('$n rondes')),
                   ],
                   onChanged: bloquejat
                       ? null
@@ -198,8 +195,8 @@ class _ConfiguracioPantallaState extends State<ConfiguracioPantalla> {
                 )
               else
                 Text(
-                  'Rondas del Berger: $rondesBerger'
-                  '${t.equips.length.isOdd ? ' (amb 1 descanso por ronda)' : ''}',
+                  'Rondes del Berger: $rondesBerger'
+                  '${t.equips.length.isOdd ? ' (amb 1 descans per ronda)' : ''}',
                   style: const TextStyle(color: textCol),
                 ),
               if (bloquejat) ...[

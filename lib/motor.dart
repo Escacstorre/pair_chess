@@ -15,31 +15,31 @@ String _nouIdEquip(Torneig t) {
   return 'e${max + 1}';
 }
 
-void ajustaJugadors(Equip e, int tableros) {
-  while (e.jugadors.length < tableros) {
+void ajustaJugadors(Equip e, int taulers) {
+  while (e.jugadors.length < taulers) {
     e.jugadors.add(Jugador());
   }
-  if (e.jugadors.length > tableros) {
-    e.jugadors.length = tableros;
+  if (e.jugadors.length > taulers) {
+    e.jugadors.length = taulers;
   }
 }
 
-/// Deja exactamente [numEquips] equipos, conservando los existentes por orden.
+/// Deixa exactament [numEquips] equips, conservant els existents per ordre.
 void ajustaEquips(Torneig t, int numEquips) {
   while (t.equips.length < numEquips) {
     final id = _nouIdEquip(t);
-    t.equips.add(Equip.buit(id, t.equips.length + 1, t.tableros));
+    t.equips.add(Equip.buit(id, t.equips.length + 1, t.taulers));
   }
   if (t.equips.length > numEquips) {
     t.equips.length = numEquips;
   }
   for (final e in t.equips) {
-    ajustaJugadors(e, t.tableros);
+    ajustaJugadors(e, t.taulers);
   }
 }
 
 /// Asigna los números 1..n al azar (sorteo). Devuelve los números asignados
-/// en el orden de la lista de equipos.
+/// en l'ordre de la llista d'equips.
 List<int> assignaNumerosSorteig(List<Equip> equips, [Random? random]) {
   final rnd = random ?? Random();
   final numeros = List<int>.generate(equips.length, (i) => i + 1)..shuffle(rnd);
@@ -63,11 +63,11 @@ List<String> valida(Torneig t) {
     } else if (!noms.add(nom.toLowerCase())) {
       errors.add('Nom d\'equip repetit: $nom.');
     }
-    for (var b = 0; b < t.tableros; b++) {
+    for (var b = 0; b < t.taulers; b++) {
       final j = b < e.jugadors.length ? e.jugadors[b] : null;
       if (j == null || j.nom.trim().isEmpty) {
         final qui = nom.isEmpty ? 'Equip ${i + 1}' : nom;
-        errors.add('A $qui li falta el jugador del tablero ${b + 1}.');
+        errors.add('A $qui li falta el jugador del tauler ${b + 1}.');
       }
     }
   }
@@ -98,7 +98,7 @@ class FilaClassificacio {
   FilaClassificacio(this.equip);
   final Equip equip;
   double ptsEquip = 0;
-  double ptsTablero = 0;
+  double ptsTauler = 0;
   int guanyats = 0;
   int empatats = 0;
   int perduts = 0;
@@ -118,7 +118,7 @@ List<FilaClassificacio> calculaClassificacio(Torneig t, {int? finsRonda}) {
         files.containsKey(descansa) &&
         (ronda.tancada || ronda.encontres.any((e) => e.complet))) {
       final f = files[descansa]!;
-      f.ptsEquip += 2; // el descanso puntúa como victoria de encuentro
+      f.ptsEquip += 2; // el descans compta com a victòria d'encontre
       f.descansos++;
     }
     for (final enc in ronda.encontres) {
@@ -128,8 +128,8 @@ List<FilaClassificacio> calculaClassificacio(Torneig t, {int? finsRonda}) {
       final fl = files[enc.equipLocalId];
       final fv = files[enc.equipVisitantId];
       if (fl == null || fv == null) continue;
-      fl.ptsTablero += pl;
-      fv.ptsTablero += pv;
+      fl.ptsTauler += pl;
+      fv.ptsTauler += pv;
       if (pl > pv) {
         fl.ptsEquip += 2;
         fl.guanyats++;
@@ -147,7 +147,7 @@ List<FilaClassificacio> calculaClassificacio(Torneig t, {int? finsRonda}) {
     }
   }
 
-  // Sonneborn-Berger por puntos de equipo: rivales ganados + mitad empatados.
+  // Sonneborn-Berger per punts d'equip: rivals guanyats + meitat dels empatats.
   for (final ronda in rondes) {
     for (final enc in ronda.encontres) {
       final pl = enc.puntsLocal;
@@ -171,7 +171,7 @@ List<FilaClassificacio> calculaClassificacio(Torneig t, {int? finsRonda}) {
   llista.sort((a, b) {
     var c = b.ptsEquip.compareTo(a.ptsEquip);
     if (c != 0) return c;
-    c = b.ptsTablero.compareTo(a.ptsTablero);
+    c = b.ptsTauler.compareTo(a.ptsTauler);
     if (c != 0) return c;
     c = b.sonnenborn.compareTo(a.sonnenborn);
     if (c != 0) return c;
@@ -187,22 +187,22 @@ List<FilaClassificacio> calculaClassificacio(Torneig t, {int? finsRonda}) {
 }
 
 // ---------------------------------------------------------------------------
-// Creación de encuentros
+// Creació d'encontres
 // ---------------------------------------------------------------------------
 
-Encontre _creaEncontre(Torneig t, Equip local, Equip visitant, int mesa) {
+Encontre _creaEncontre(Torneig t, Equip local, Equip visitant, int taula) {
   Jugador? jugadorDe(Equip e, int i) =>
       i < e.jugadors.length ? e.jugadors[i] : null;
   return Encontre(
-    id: '${t.rondes.length + 1}-$mesa-${local.id}-${visitant.id}',
-    mesa: mesa,
+    id: '${t.rondes.length + 1}-$taula-${local.id}-${visitant.id}',
+    taula: taula,
     equipLocalId: local.id,
     equipVisitantId: visitant.id,
-    tableros: List.generate(t.tableros, (i) {
+    taulers: List.generate(t.taulers, (i) {
       final jl = jugadorDe(local, i);
       final jv = jugadorDe(visitant, i);
-      return ParellTablero(
-        tablero: i + 1,
+      return ParellTauler(
+        tauler: i + 1,
         jugadorLocal: (jl == null || jl.nom.trim().isEmpty)
             ? 'Sense jugador'
             : jl.nom,
@@ -253,8 +253,8 @@ _Localia _localiaDe(Torneig t) {
 // Berger (tots contra tots)
 // ---------------------------------------------------------------------------
 
-/// Genera el calendario Berger completo. Con número impar de equipos se
-/// añade un equipo ficticio: cada ronda descansa un equipo.
+/// Genera el calendari Berger complet. Amb un nombre senar d'equips s'hi
+/// afegeix un equip fictici: a cada ronda descansa un equip.
 List<Ronda> generaBerger(Torneig t) {
   _comprova(t);
   final ordenats = [...t.equips]
@@ -266,7 +266,7 @@ List<Ronda> generaBerger(Torneig t) {
   final idPerNum = {for (final e in ordenats) e.id: e};
 
   var arr = List<Equip?>.from(ambForat);
-  final definitions = <({List<(Equip, Equip)> parelles, Equip? descansa})>[];
+  final definicions = <({List<(Equip, Equip)> parelles, Equip? descansa})>[];
 
   for (var ronda = 0; ronda < m - 1; ronda++) {
     final parelles = <(Equip, Equip)>[];
@@ -280,7 +280,7 @@ List<Ronda> generaBerger(Torneig t) {
       }
       parelles.add((a, b));
     }
-    definitions.add((parelles: parelles, descansa: descansa));
+    definicions.add((parelles: parelles, descansa: descansa));
     // Rotación circular: el primero se queda fijo, el resto gira a la derecha.
     final fix = arr[0];
     final cua = arr.sublist(1);
@@ -295,7 +295,7 @@ List<Ronda> generaBerger(Torneig t) {
     Equip? descansa,
     bool inverteix,
   ) {
-    var mesa = 1;
+    var taula = 1;
     final encontres = <Encontre>[];
     final resoltes = <(Equip, Equip)>[];
     for (final (a, b) in parelles) {
@@ -312,7 +312,7 @@ List<Ronda> generaBerger(Torneig t) {
       }
       resoltes.add((local, visitant));
       localia.registra(local.id, visitant.id);
-      encontres.add(_creaEncontre(t, local, visitant, mesa++));
+      encontres.add(_creaEncontre(t, local, visitant, taula++));
     }
     rondes.add(
       Ronda(
@@ -324,13 +324,13 @@ List<Ronda> generaBerger(Torneig t) {
     return resoltes;
   }
 
-  for (final def in definitions) {
+  for (final def in definicions) {
     resoltesAnada.add(afegeix(def.parelles, def.descansa, false));
   }
   if (t.anadaTornada) {
     // La vuelta recibe las parejas ya resueltas de la ida y las invierte.
-    for (var i = 0; i < definitions.length; i++) {
-      afegeix(resoltesAnada[i], definitions[i].descansa, true);
+    for (var i = 0; i < definicions.length; i++) {
+      afegeix(resoltesAnada[i], definicions[i].descansa, true);
     }
   }
   // Referencia para que el compilador no se queje de variables usadas solo
@@ -341,7 +341,7 @@ List<Ronda> generaBerger(Torneig t) {
 }
 
 // ---------------------------------------------------------------------------
-// Suizo por equipos
+// Suís per equips
 // ---------------------------------------------------------------------------
 
 bool _sHanEnfrontat(Torneig t, String a, String b) {
@@ -356,8 +356,8 @@ bool _sHanEnfrontat(Torneig t, String a, String b) {
   return false;
 }
 
-/// Genera y añade la siguiente ronda suiza. Devuelve la ronda creada.
-Ronda generaRondaSuiza(Torneig t) {
+/// Genera i afegeix la ronda suïssa següent. Retorna la ronda creada.
+Ronda generaRondaSuissa(Torneig t) {
   _comprova(t);
   if (t.rondes.length >= t.rondesPrevistes) {
     throw StateError(
@@ -432,11 +432,11 @@ Ronda generaRondaSuiza(Torneig t) {
 
   final localia = _localiaDe(t);
   final encontres = <Encontre>[];
-  var mesa = 1;
+  var taula = 1;
   for (final (a, b) in solucio!) {
     final (local, visitant) = localia.assigna(a, b);
     localia.registra(local.id, visitant.id);
-    encontres.add(_creaEncontre(t, local, visitant, mesa++));
+    encontres.add(_creaEncontre(t, local, visitant, taula++));
   }
 
   final ronda = Ronda(
@@ -462,7 +462,7 @@ Map<String, dynamic> exportacioPublicacio(Torneig t) {
   }
 
   final equipsRows = <List<String>>[
-    ['Nº sorteig', 'Equip', 'Tablero', 'Jugador', 'Elo'],
+    ['Nº sorteig', 'Equip', 'Tauler', 'Jugador', 'Elo'],
   ];
   final equipsOrdenats = [...t.equips]
     ..sort((a, b) {
@@ -489,25 +489,25 @@ Map<String, dynamic> exportacioPublicacio(Torneig t) {
   for (final ronda in rondes) {
     final rows = <List<String>>[
       [
-        'Mesa',
-        'Tablero',
+        'Taula',
+        'Tauler',
         'Nº Local',
         'Equip Local',
         'Jugador Local',
         'Elo Local',
-        'Nº Visitante',
-        'Equip Visitante',
-        'Jugador Visitante',
-        'Elo Visitante',
-        'Resultado tablero',
-        'Resultado encuentro',
+        'Nº Visitant',
+        'Equip Visitant',
+        'Jugador Visitant',
+        'Elo Visitant',
+        'Resultat tauler',
+        'Resultat encontre',
       ],
     ];
     for (final enc in ronda.encontres) {
-      for (final tab in enc.tableros) {
+      for (final tab in enc.taulers) {
         rows.add([
-          '${enc.mesa}',
-          '${tab.tablero}',
+          '${enc.taula}',
+          '${tab.tauler}',
           numDe(enc.equipLocalId),
           nomDe(enc.equipLocalId),
           tab.jugadorLocal,
@@ -530,13 +530,13 @@ Map<String, dynamic> exportacioPublicacio(Torneig t) {
           'Pos',
           'Nº sorteig',
           'Equip',
-          'Pts equipo',
-          'Pts tablero',
+          'Pts equip',
+          'Pts tauler',
           'G',
           'E',
           'P',
           'Descansos',
-          'Desempate',
+          'Desempat',
         ],
         for (var i = 0; i < files.length; i++)
           [
@@ -544,7 +544,7 @@ Map<String, dynamic> exportacioPublicacio(Torneig t) {
             numDe(files[i].equip.id),
             files[i].equip.nom,
             formatPunts(files[i].ptsEquip),
-            formatPunts(files[i].ptsTablero),
+            formatPunts(files[i].ptsTauler),
             '${files[i].guanyats}',
             '${files[i].empatats}',
             '${files[i].perduts}',

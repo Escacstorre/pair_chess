@@ -43,7 +43,7 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'pair_chess — emparellador por equipos',
+              'pair_chess — emparellador per equips',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
             ),
             Text(

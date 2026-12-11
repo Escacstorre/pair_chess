@@ -25,8 +25,8 @@ String formatPunts(double v) {
   return net.endsWith(',0') ? net.substring(0, net.length - 2) : net;
 }
 
-/// Punts de tablero per al costat local/visitant. Null si no hi ha resultat.
-double? puntsresultat(String resultat, {required bool esLocal}) {
+/// Punts de tauler per al costat local/visitant. Null si no hi ha resultat.
+double? puntsResultat(String resultat, {required bool esLocal}) {
   final r = resultat.trim();
   if (r.isEmpty) return null;
   if (r == '½') return 0.5;
@@ -69,10 +69,10 @@ class Equip {
   String nom;
   List<Jugador> jugadors;
 
-  factory Equip.buit(String id, int numeroSorteig, int tableros) => Equip(
+  factory Equip.buit(String id, int numeroSorteig, int taulers) => Equip(
     id: id,
     numeroSorteig: numeroSorteig,
-    jugadors: List.generate(tableros, (_) => Jugador()),
+    jugadors: List.generate(taulers, (_) => Jugador()),
   );
 
   int get sumaElo => jugadors.fold(0, (suma, j) => suma + (j.elo ?? 0));
@@ -95,10 +95,10 @@ class Equip {
   }
 }
 
-/// Foto d'un tablero en el moment de fer l'emparellament.
-class ParellTablero {
-  ParellTablero({
-    required this.tablero,
+/// Foto d'un tauler en el moment de fer l'emparellament.
+class ParellTauler {
+  ParellTauler({
+    required this.tauler,
     this.jugadorLocal = '',
     this.eloLocal,
     this.jugadorVisitant = '',
@@ -106,7 +106,7 @@ class ParellTablero {
     this.resultat = '',
   });
 
-  final int tablero;
+  final int tauler;
   String jugadorLocal;
   int? eloLocal;
   String jugadorVisitant;
@@ -116,7 +116,7 @@ class ParellTablero {
   String resultat;
 
   Map<String, dynamic> toJson() => {
-    'tablero': tablero,
+    'tauler': tauler,
     'jugadorLocal': jugadorLocal,
     if (eloLocal != null) 'eloLocal': eloLocal,
     'jugadorVisitant': jugadorVisitant,
@@ -124,10 +124,10 @@ class ParellTablero {
     'resultat': resultat,
   };
 
-  static ParellTablero deJson(dynamic m) {
+  static ParellTauler deJson(dynamic m) {
     final d = _mp(m);
-    return ParellTablero(
-      tablero: _i(d['tablero']) ?? 1,
+    return ParellTauler(
+      tauler: _i(d['tauler']) ?? 1,
       jugadorLocal: _s(d['jugadorLocal']),
       eloLocal: _i(d['eloLocal']),
       jugadorVisitant: _s(d['jugadorVisitant']),
@@ -140,26 +140,26 @@ class ParellTablero {
 class Encontre {
   Encontre({
     required this.id,
-    required this.mesa,
+    required this.taula,
     required this.equipLocalId,
     required this.equipVisitantId,
-    List<ParellTablero>? tableros,
-  }) : tableros = tableros ?? [];
+    List<ParellTauler>? taulers,
+  }) : taulers = taulers ?? [];
 
   final String id;
-  final int mesa;
+  final int taula;
   String equipLocalId;
   String equipVisitantId;
-  List<ParellTablero> tableros;
+  List<ParellTauler> taulers;
 
   bool get complet =>
-      tableros.isNotEmpty && tableros.every((t) => t.resultat.isNotEmpty);
+      taulers.isNotEmpty && taulers.every((t) => t.resultat.isNotEmpty);
 
   double? get puntsLocal {
     if (!complet) return null;
     var suma = 0.0;
-    for (final t in tableros) {
-      suma += puntsresultat(t.resultat, esLocal: true) ?? 0;
+    for (final t in taulers) {
+      suma += puntsResultat(t.resultat, esLocal: true) ?? 0;
     }
     return suma;
   }
@@ -167,8 +167,8 @@ class Encontre {
   double? get puntsVisitant {
     if (!complet) return null;
     var suma = 0.0;
-    for (final t in tableros) {
-      suma += puntsresultat(t.resultat, esLocal: false) ?? 0;
+    for (final t in taulers) {
+      suma += puntsResultat(t.resultat, esLocal: false) ?? 0;
     }
     return suma;
   }
@@ -184,7 +184,7 @@ class Encontre {
     final id = equipLocalId;
     equipLocalId = equipVisitantId;
     equipVisitantId = id;
-    for (final t in tableros) {
+    for (final t in taulers) {
       final nom = t.jugadorLocal;
       final elo = t.eloLocal;
       t.jugadorLocal = t.jugadorVisitant;
@@ -203,20 +203,20 @@ class Encontre {
 
   Map<String, dynamic> toJson() => {
     'id': id,
-    'mesa': mesa,
+    'taula': taula,
     'equipLocalId': equipLocalId,
     'equipVisitantId': equipVisitantId,
-    'tableros': tableros.map((t) => t.toJson()).toList(),
+    'taulers': taulers.map((t) => t.toJson()).toList(),
   };
 
   static Encontre deJson(dynamic m) {
     final d = _mp(m);
     return Encontre(
       id: _s(d['id']),
-      mesa: _i(d['mesa']) ?? 1,
+      taula: _i(d['taula']) ?? 1,
       equipLocalId: _s(d['equipLocalId']),
       equipVisitantId: _s(d['equipVisitantId']),
-      tableros: _ll(d['tableros']).map(ParellTablero.deJson).toList(),
+      taulers: _ll(d['taulers']).map(ParellTauler.deJson).toList(),
     );
   }
 }
@@ -237,7 +237,7 @@ class Ronda {
   bool get complet => encontres.isNotEmpty && encontres.every((e) => e.complet);
 
   bool get teResultats =>
-      encontres.any((e) => e.tableros.any((t) => t.resultat.isNotEmpty));
+      encontres.any((e) => e.taulers.any((t) => t.resultat.isNotEmpty));
 
   Map<String, dynamic> toJson() => {
     'numero': numero,
@@ -264,7 +264,7 @@ class Torneig {
     this.nom = '',
     this.sistema = Sistema.suis,
     this.anadaTornada = false,
-    this.tableros = 4,
+    this.taulers = 4,
     this.rondesPrevistes = 5,
     List<Equip>? equips,
     List<Ronda>? rondes,
@@ -274,7 +274,7 @@ class Torneig {
   String nom;
   Sistema sistema;
   bool anadaTornada;
-  int tableros;
+  int taulers;
   int rondesPrevistes;
   List<Equip> equips;
   List<Ronda> rondes;
@@ -300,7 +300,7 @@ class Torneig {
       'nom': nom,
       'sistema': sistema.name,
       'anadaTornada': anadaTornada,
-      'tablerosPorEncuentro': tableros,
+      'taulersPerEncontre': taulers,
       'rondesPrevistes': rondesPrevistes,
     },
     'equips': equips.map((e) => e.toJson()).toList(),
@@ -321,7 +321,7 @@ class Torneig {
       nom: _s(cfg['nom']),
       sistema: sistemaDeJson(cfg['sistema']),
       anadaTornada: cfg['anadaTornada'] == true,
-      tableros: (_i(cfg['tablerosPorEncuentro']) ?? 4).clamp(1, 16),
+      taulers: (_i(cfg['taulersPerEncontre']) ?? 4).clamp(1, 16),
       rondesPrevistes: (_i(cfg['rondesPrevistes']) ?? 5).clamp(1, 50),
       equips: _ll(d['equips']).map(Equip.deJson).toList(),
       rondes: _ll(d['rondes']).map(Ronda.deJson).toList(),

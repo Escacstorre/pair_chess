@@ -86,7 +86,7 @@ class _ExportaPantallaState extends State<ExportaPantalla> {
   Widget _targeta(String titolCarda, String cos, List<Widget> botons) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: decoCard(),
+      decoration: decoTargeta(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -154,7 +154,7 @@ class _ExportaPantallaState extends State<ExportaPantalla> {
           '${t.equips.length} equips · ${t.rondes.length} rondes generades · '
               '${t.rondes.where((r) => r.complet).length} rondes completes.\n'
               'Sistema: ${t.sistema == Sistema.berger ? 'Tots contra tots (Berger)' : 'Suís per equips'} · '
-              '${t.tableros} tableros por encuentro.',
+              '${t.taulers} taulers per encontre.',
           const [],
         ),
       ],

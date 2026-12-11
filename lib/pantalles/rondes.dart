@@ -44,7 +44,7 @@ class _RondesPantallaState extends State<RondesPantalla> {
       if (widget.torneig.sistema == Sistema.berger) {
         generaBerger(widget.torneig);
       } else {
-        generaRondaSuiza(widget.torneig);
+        generaRondaSuissa(widget.torneig);
       }
       _refresca();
     } catch (e) {
@@ -95,7 +95,7 @@ class _RondesPantallaState extends State<RondesPantalla> {
       children: [
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: decoCard(),
+          decoration: decoTargeta(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -153,7 +153,7 @@ class _RondesPantallaState extends State<RondesPantalla> {
         if (t.rondes.isEmpty)
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: decoCard(),
+            decoration: decoTargeta(),
             child: const Text('Encara no s\'ha generat cap ronda.'),
           )
         else
@@ -170,7 +170,7 @@ class _RondesPantallaState extends State<RondesPantalla> {
         ? null
         : t.equipPerId(ronda.equipDescansaId!);
     return Container(
-      decoration: decoCard(),
+      decoration: decoTargeta(),
       child: Material(
         type: MaterialType.transparency,
         child: ExpansionTile(
@@ -251,7 +251,7 @@ class _RondesPantallaState extends State<RondesPantalla> {
             children: [
               Expanded(
                 child: Text(
-                  'Mesa ${enc.mesa}: ${etiqueta(local)} — ${etiqueta(visitant)}',
+                  'Taula ${enc.taula}: ${etiqueta(local)} — ${etiqueta(visitant)}',
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     color: titol,
@@ -271,7 +271,7 @@ class _RondesPantallaState extends State<RondesPantalla> {
             ],
           ),
           const SizedBox(height: 6),
-          for (final tab in enc.tableros) ...[
+          for (final tab in enc.taulers) ...[
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -281,7 +281,7 @@ class _RondesPantallaState extends State<RondesPantalla> {
                     radius: 12,
                     backgroundColor: pri.withValues(alpha: .12),
                     child: Text(
-                      '${tab.tablero}',
+                      '${tab.tauler}',
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -340,7 +340,7 @@ class _RondesPantallaState extends State<RondesPantalla> {
                 onPressed: bloquejat
                     ? null
                     : () {
-                        for (final tab in enc.tableros) {
+                        for (final tab in enc.taulers) {
                           tab.resultat = '';
                         }
                         _refresca();

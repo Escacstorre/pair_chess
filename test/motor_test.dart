@@ -8,7 +8,7 @@ import 'package:pair_chess/motor.dart';
 Torneig torneigAmbEquips(
   int n, {
   Sistema sistema = Sistema.berger,
-  int tableros = 2,
+  int taulers = 2,
   bool anadaTornada = false,
   bool ambElo = true,
 }) {
@@ -16,7 +16,7 @@ Torneig torneigAmbEquips(
     nom: 'Prova',
     sistema: sistema,
     anadaTornada: anadaTornada,
-    tableros: tableros,
+    taulers: taulers,
     rondesPrevistes: 5,
   );
   ajustaEquips(t, n);
@@ -43,7 +43,7 @@ Set<String> parellesDe(Ronda r, Torneig t) {
 void ompleResultats(Torneig t, String resultat) {
   for (final r in t.rondes) {
     for (final e in r.encontres) {
-      for (final tab in e.tableros) {
+      for (final tab in e.taulers) {
         tab.resultat = resultat;
       }
     }
@@ -115,62 +115,55 @@ void main() {
     test('la primera ronda emparella per ordre inicial (1-2, 3-4, 5-6)', () {
       final t = torneigAmbEquips(6, sistema: Sistema.suis, ambElo: true);
       // Elo decreixent amb el número: l'ordre inicial és 1,2,3,4,5,6.
-      final ronda = generaRondaSuiza(t);
+      final ronda = generaRondaSuissa(t);
       expect(ronda.equipDescansaId, isNull);
       expect(parellesDe(ronda, t), {'1-2', '3-4', '5-6'});
     });
 
     test('amb 5 equips la primera ronda fa descansar l\'últim', () {
       final t = torneigAmbEquips(5, sistema: Sistema.suis);
-      final ronda = generaRondaSuiza(t);
+      final ronda = generaRondaSuissa(t);
       expect(t.equipPerId(ronda.equipDescansaId!)!.numeroSorteig, 5);
       expect(ronda.encontres.length, 2);
     });
 
     test('la segona ronda no repeteix cap encontre de la primera', () {
       final t = torneigAmbEquips(6, sistema: Sistema.suis);
-      final r1 = generaRondaSuiza(t);
+      final r1 = generaRondaSuissa(t);
       final p1 = parellesDe(r1, t);
-      // Els locals guanyen tots els tableros de la ronda 1.
+      // Els locals guanyen tots els taulers de la ronda 1.
       for (final e in r1.encontres) {
-        for (final tab in e.tableros) {
+        for (final tab in e.taulers) {
           tab.resultat = '1';
         }
       }
-      final r2 = generaRondaSuiza(t);
+      final r2 = generaRondaSuissa(t);
       expect(parellesDe(r2, t).intersection(p1), isEmpty);
     });
 
     test('no genera la ronda següent si l\'anterior no està completa', () {
       final t = torneigAmbEquips(4, sistema: Sistema.suis);
-      generaRondaSuiza(t);
-      expect(() => generaRondaSuiza(t), throwsStateError);
+      generaRondaSuissa(t);
+      expect(() => generaRondaSuissa(t), throwsStateError);
     });
   });
 
   group('Classificació', () {
-    test(
-      'victòria 2-0 dona 2 punts d\'equip i 2 de tablero; el descans, 2',
-      () {
-        final t = torneigAmbEquips(5, sistema: Sistema.berger);
-        generaBerger(t);
-        ompleResultats(t, '1'); // guanya sempre el local de cada tablero
-        final files = calculaClassificacio(t);
-        final primer = files.first;
-        expect(primer.ptsEquip, greaterThanOrEqualTo(2));
-        expect(primer.descansos, 1);
-        for (final f in files) {
-          expect(
-            f.descansos,
-            1,
-            reason: 'tothom descansa un cop al Berger de 5',
-          );
-          expect(f.guanyats + f.empatats + f.perduts, 4);
-        }
-        final totals = files.fold<double>(0, (s, f) => s + f.ptsTablero);
-        expect(totals, 20, reason: '2 encontres x 2 tableros x 5 rondes');
-      },
-    );
+    test('victòria 2-0 dona 2 punts d\'equip i 2 de tauler; el descans, 2', () {
+      final t = torneigAmbEquips(5, sistema: Sistema.berger);
+      generaBerger(t);
+      ompleResultats(t, '1'); // guanya sempre el local de cada tauler
+      final files = calculaClassificacio(t);
+      final primer = files.first;
+      expect(primer.ptsEquip, greaterThanOrEqualTo(2));
+      expect(primer.descansos, 1);
+      for (final f in files) {
+        expect(f.descansos, 1, reason: 'tothom descansa un cop al Berger de 5');
+        expect(f.guanyats + f.empatats + f.perduts, 4);
+      }
+      final totals = files.fold<double>(0, (s, f) => s + f.ptsTauler);
+      expect(totals, 20, reason: '2 encontres x 2 taulers x 5 rondes');
+    });
 
     test('un encontre incomplet no compta', () {
       final t = torneigAmbEquips(4, sistema: Sistema.berger);
@@ -184,8 +177,8 @@ void main() {
     test('anada i tornada conserva equips, números i resultats', () {
       final t = torneigAmbEquips(5);
       generaBerger(t);
-      // Un resultat a la ronda 1, mesa 1, tablero 1.
-      t.rondes.first.encontres.first.tableros.first.resultat = '½';
+      // Un resultat a la ronda 1, taula 1, tauler 1.
+      t.rondes.first.encontres.first.taulers.first.resultat = '½';
 
       final text = jsonEncode(t.toJson());
       final restaurat = Torneig.deJson(jsonDecode(text));
@@ -206,7 +199,7 @@ void main() {
       );
       expect(restaurat.rondes.length, 5);
       expect(
-        restaurat.rondes.first.encontres.first.tableros.first.resultat,
+        restaurat.rondes.first.encontres.first.taulers.first.resultat,
         '½',
       );
     });
@@ -240,13 +233,13 @@ void main() {
       final rondes = pub['rondes'] as Map;
       expect(rondes.keys, {'1', '2', '3', '4', '5'});
       final r1 = rondes['1'] as List;
-      expect((r1.first as List).first, 'Mesa');
+      expect((r1.first as List).first, 'Taula');
       expect((r1[1] as List).last, '2–0');
 
       final classificacions = pub['classificacions'] as Map;
       expect(classificacions['5'], isNotNull);
       final header = (classificacions['5'] as List).first as List;
-      expect(header, contains('Pts equipo'));
+      expect(header, contains('Pts equip'));
     });
   });
 }

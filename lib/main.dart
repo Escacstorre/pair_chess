@@ -13,7 +13,7 @@ class PairChessApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'pair_chess — Emparellador por equipos',
+      title: 'pair_chess — Emparellador per equips',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: pri, primary: pri),
