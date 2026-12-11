@@ -1,0 +1,236 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../estils.dart';
+import '../models.dart';
+import '../motor.dart';
+
+class EquipsPantalla extends StatefulWidget {
+  const EquipsPantalla({
+    super.key,
+    required this.torneig,
+    required this.onChanged,
+  });
+  final Torneig torneig;
+  final VoidCallback onChanged;
+
+  @override
+  State<EquipsPantalla> createState() => _EquipsPantallaState();
+}
+
+class _EquipsPantallaState extends State<EquipsPantalla> {
+  void _refresca() {
+    widget.onChanged();
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.torneig;
+    for (final e in t.equips) {
+      ajustaJugadors(e, t.tableros);
+    }
+    final errors = valida(t);
+    final sorteigBloquejat = t.sistema == Sistema.berger && t.rondes.isNotEmpty;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: decoCard(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Equipos y jugadores',
+                style: TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.bold,
+                  color: titol,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Jugadores ordenados por tablero (el primero juega el tablero 1). '
+                'Hay ${t.tableros} tableros por encuentro.',
+                style: const TextStyle(fontSize: 13, color: textCol),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  FilledButton.icon(
+                    onPressed: sorteigBloquejat || t.equips.length < 2
+                        ? null
+                        : () {
+                            assignaNumerosSorteig(t.equips);
+                            _refresca();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Números de sorteig assignats.'),
+                              ),
+                            );
+                          },
+                    icon: const Icon(Icons.casino),
+                    label: const Text('Sortir números'),
+                    style: FilledButton.styleFrom(backgroundColor: pri),
+                  ),
+                  const Text(
+                    'El número identifica cada equipo (1 contra 2, …) en los emparejamientos Berger.',
+                    style: TextStyle(fontSize: 13, color: textCol),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (t.equips.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: decoCard(),
+            child: const Text(
+              'Encara no hi ha equips. A Configuració, tria el número d\'equips i es crearan les fitxes buides.',
+            ),
+          )
+        else
+          for (var i = 0; i < t.equips.length; i++) ...[
+            _targetaEquip(t, t.equips[i], i),
+            const SizedBox(height: 12),
+          ],
+        if (errors.isNotEmpty)
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: decoCard().copyWith(
+              color: vermell.withValues(alpha: .08),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Pendent de completar',
+                  style: TextStyle(fontWeight: FontWeight.bold, color: vermell),
+                ),
+                const SizedBox(height: 6),
+                for (final e in errors.take(12))
+                  Text(
+                    '• $e',
+                    style: const TextStyle(fontSize: 13, color: textCol),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _targetaEquip(Torneig t, Equip e, int index) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: decoCard(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Equip ${index + 1}'
+                  '${e.numeroSorteig > 0 ? ' · Nº ${e.numeroSorteig}' : ''}',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: titol,
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: 150,
+                child: DropdownButtonFormField<int>(
+                  decoration: decoCamp('Nº sorteig'),
+                  initialValue: e.numeroSorteig,
+                  items: [
+                    const DropdownMenuItem(
+                      value: 0,
+                      child: Text('Sense número'),
+                    ),
+                    for (var n = 1; n <= t.equips.length; n++)
+                      DropdownMenuItem(value: n, child: Text('Nº $n')),
+                  ],
+                  onChanged: t.rondes.isNotEmpty
+                      ? null
+                      : (v) {
+                          if (v == null) return;
+                          e.numeroSorteig = v;
+                          _refresca();
+                        },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          TextFormField(
+            key: ValueKey('equip-${e.id}-nom'),
+            initialValue: e.nom,
+            decoration: decoCamp('Nom de l\'equip'),
+            onChanged: (v) {
+              e.nom = v;
+              widget.onChanged();
+            },
+          ),
+          const SizedBox(height: 12),
+          for (var b = 0; b < e.jugadors.length; b++) ...[
+            Row(
+              children: [
+                SizedBox(
+                  width: 34,
+                  child: CircleAvatar(
+                    radius: 14,
+                    backgroundColor: pri.withValues(alpha: .12),
+                    child: Text(
+                      '${b + 1}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: pri,
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: TextFormField(
+                    key: ValueKey('equip-${e.id}-jugador-$b'),
+                    initialValue: e.jugadors[b].nom,
+                    decoration: decoCamp('Jugador tablero ${b + 1}'),
+                    onChanged: (v) {
+                      e.jugadors[b].nom = v;
+                      widget.onChanged();
+                    },
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextFormField(
+                    key: ValueKey('equip-${e.id}-elo-$b'),
+                    initialValue: e.jugadors[b].elo?.toString() ?? '',
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: decoCamp('Elo'),
+                    onChanged: (v) {
+                      e.jugadors[b].elo = int.tryParse(v);
+                      widget.onChanged();
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+          ],
+        ],
+      ),
+    );
+  }
+}

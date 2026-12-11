@@ -1,0 +1,357 @@
+import 'package:flutter/material.dart';
+
+import '../estils.dart';
+import '../models.dart';
+import '../motor.dart';
+
+const _resultats = ['', '1', '½', '0', '+', '-', '0-0'];
+const _etiquetes = {
+  '': '—',
+  '1': '1',
+  '½': '½',
+  '0': '0',
+  '+': '+',
+  '-': '-',
+  '0-0': '0-0',
+};
+
+class RondesPantalla extends StatefulWidget {
+  const RondesPantalla({
+    super.key,
+    required this.torneig,
+    required this.onChanged,
+  });
+  final Torneig torneig;
+  final VoidCallback onChanged;
+
+  @override
+  State<RondesPantalla> createState() => _RondesPantallaState();
+}
+
+class _RondesPantallaState extends State<RondesPantalla> {
+  void _refresca() {
+    widget.onChanged();
+    setState(() {});
+  }
+
+  void _error(Object e) {
+    final msg = e is StateError ? e.message : '$e';
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  void _genera() {
+    try {
+      if (widget.torneig.sistema == Sistema.berger) {
+        generaBerger(widget.torneig);
+      } else {
+        generaRondaSuiza(widget.torneig);
+      }
+      _refresca();
+    } catch (e) {
+      _error(e);
+    }
+  }
+
+  Future<void> _reiniciaBerger() async {
+    final t = widget.torneig;
+    if (t.rondes.any((r) => r.teResultats)) {
+      _error('Ja hi ha resultats: no es pot reiniciar el calendari.');
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Reiniciar el calendari Berger?'),
+        content: const Text('Es tornaran a generar totes les rondes.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel·lar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Sí, reiniciar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      generaBerger(t);
+      _refresca();
+    } catch (e) {
+      _error(e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.torneig;
+    final errors = valida(t);
+    final potGenerar = t.sistema == Sistema.berger ? t.rondes.isEmpty : true;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: decoCard(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                t.sistema == Sistema.berger
+                    ? 'Calendari Berger (tots contra tots)'
+                    : 'Emparellaments suïssos per equips',
+                style: const TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.bold,
+                  color: titol,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                t.sistema == Sistema.berger
+                    ? 'El calendari sencer es genera ara; introdueix els resultats ronda a ronda.'
+                    : 'Cada ronda es genera amb la classificació del moment i sense repetir rival.',
+                style: const TextStyle(fontSize: 13, color: textCol),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  FilledButton.icon(
+                    onPressed: potGenerar ? _genera : null,
+                    icon: const Icon(Icons.play_arrow),
+                    label: Text(
+                      t.sistema == Sistema.berger
+                          ? 'Generar calendari'
+                          : 'Generar ronda ${t.rondes.length + 1}',
+                    ),
+                    style: FilledButton.styleFrom(backgroundColor: pri),
+                  ),
+                  if (t.sistema == Sistema.berger && t.rondes.isNotEmpty)
+                    OutlinedButton.icon(
+                      onPressed: _reiniciaBerger,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Reiniciar calendari'),
+                    ),
+                ],
+              ),
+              if (errors.isNotEmpty && t.rondes.isEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  errors.first,
+                  style: const TextStyle(fontSize: 13, color: vermell),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (t.rondes.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: decoCard(),
+            child: const Text('Encara no s\'ha generat cap ronda.'),
+          )
+        else
+          for (var i = 0; i < t.rondes.length; i++) ...[
+            _targetaRonda(t, t.rondes[i], i == t.rondes.length - 1),
+            const SizedBox(height: 12),
+          ],
+      ],
+    );
+  }
+
+  Widget _targetaRonda(Torneig t, Ronda ronda, bool expandedInicial) {
+    final descansa = ronda.equipDescansaId == null
+        ? null
+        : t.equipPerId(ronda.equipDescansaId!);
+    return Container(
+      decoration: decoCard(),
+      child: Material(
+        type: MaterialType.transparency,
+        child: ExpansionTile(
+          initiallyExpanded: expandedInicial,
+          title: Text(
+            'Ronda ${ronda.numero}'
+            '${descansa != null ? ' · descansa ${descansa.nom.isEmpty ? 'Equip ${descansa.numeroSorteig}' : descansa.nom}' : ''}',
+            style: const TextStyle(fontWeight: FontWeight.bold, color: titol),
+          ),
+          subtitle: Text(
+            ronda.tancada
+                ? 'Tancada'
+                : ronda.complet
+                ? 'Completa — pendent de tancar'
+                : 'En curs',
+          ),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: Column(
+                children: [
+                  for (final enc in ronda.encontres) ...[
+                    _targetaEncontre(t, ronda, enc),
+                    const SizedBox(height: 10),
+                  ],
+                  Row(
+                    children: [
+                      if (!ronda.tancada)
+                        FilledButton.icon(
+                          onPressed: ronda.complet
+                              ? () {
+                                  ronda.tancada = true;
+                                  _refresca();
+                                }
+                              : null,
+                          icon: const Icon(Icons.lock),
+                          label: const Text('Tancar ronda'),
+                          style: FilledButton.styleFrom(backgroundColor: verd),
+                        )
+                      else
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            ronda.tancada = false;
+                            _refresca();
+                          },
+                          icon: const Icon(Icons.lock_open),
+                          label: const Text('Reobrir ronda'),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _targetaEncontre(Torneig t, Ronda ronda, Encontre enc) {
+    final local = t.equipPerId(enc.equipLocalId);
+    final visitant = t.equipPerId(enc.equipVisitantId);
+    String etiqueta(Equip? e) => e == null
+        ? '?'
+        : '${e.numeroSorteig > 0 ? '${e.numeroSorteig} · ' : ''}${e.nom}';
+    final bloquejat = ronda.tancada;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: suau,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Mesa ${enc.mesa}: ${etiqueta(local)} — ${etiqueta(visitant)}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: titol,
+                  ),
+                ),
+              ),
+              if (enc.resultatEquip.isNotEmpty)
+                Chip(
+                  label: Text(
+                    enc.resultatEquip,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: pri,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          for (final tab in enc.tableros) ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: CircleAvatar(
+                    radius: 12,
+                    backgroundColor: pri.withValues(alpha: .12),
+                    child: Text(
+                      '${tab.tablero}',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: pri,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    tab.jugadorLocal,
+                    style: const TextStyle(fontSize: 13, color: titol),
+                  ),
+                ),
+                Wrap(
+                  spacing: 4,
+                  children: [
+                    for (final r in _resultats)
+                      ChoiceChip(
+                        label: Text(_etiquetes[r]!),
+                        selected: tab.resultat == r,
+                        onSelected: bloquejat
+                            ? null
+                            : (sel) {
+                                tab.resultat = sel ? r : '';
+                                _refresca();
+                              },
+                      ),
+                  ],
+                ),
+                Expanded(
+                  child: Text(
+                    tab.jugadorVisitant,
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(fontSize: 13, color: titol),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+          ],
+          Row(
+            children: [
+              TextButton.icon(
+                onPressed: bloquejat
+                    ? null
+                    : () {
+                        enc.intercanviaLocalVisitant();
+                        _refresca();
+                      },
+                icon: const Icon(Icons.swap_horiz, size: 18),
+                label: const Text('Intercanvia local/visitant'),
+              ),
+              TextButton.icon(
+                onPressed: bloquejat
+                    ? null
+                    : () {
+                        for (final tab in enc.tableros) {
+                          tab.resultat = '';
+                        }
+                        _refresca();
+                      },
+                icon: const Icon(Icons.clear, size: 18),
+                label: const Text('Neteja resultats'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
