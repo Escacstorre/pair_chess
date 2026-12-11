@@ -83,20 +83,37 @@ class _ExportaPantallaState extends State<ExportaPantalla> {
     );
   }
 
-  Widget _targeta(String titolCarda, String cos, List<Widget> botons) {
+  Widget _targeta(
+    String titolCarda,
+    String cos,
+    List<Widget> botons, {
+    IconData icona = Icons.info_outline,
+  }) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: decoTargeta(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            titolCarda,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-              color: titol,
-            ),
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 17,
+                backgroundColor: pri.withValues(alpha: .12),
+                child: Icon(icona, size: 18, color: pri),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  titolCarda,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: titol,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           Text(cos, style: const TextStyle(fontSize: 13, color: textCol)),
@@ -123,7 +140,13 @@ class _ExportaPantallaState extends State<ExportaPantalla> {
               onPressed: t.equips.isEmpty ? null : _desc,
               icon: const Icon(Icons.download),
               label: const Text('Descarregar torneig (JSON)'),
-              style: FilledButton.styleFrom(backgroundColor: pri),
+              style: FilledButton.styleFrom(
+                backgroundColor: pri,
+                minimumSize: const Size(230, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
             ),
             OutlinedButton.icon(
               onPressed: _importa,
@@ -137,14 +160,20 @@ class _ExportaPantallaState extends State<ExportaPantalla> {
           'Publicar a la web',
           'Descarrega pair_chess.json i guarda\'l (sobreescrivint l\'anterior) a la '
               'carpeta de Google Drive sincronitzada del torneig. L\'Apps Script en mode '
-              '«pair_chess» copia les taules a la hoja pública i el fragment HTML de la '
+              '«pair_chess» copia les taules al full públic i el fragment HTML de la '
               'notícia les mostra automàticament.',
           [
             FilledButton.icon(
               onPressed: t.rondes.isEmpty ? null : _descPairChess,
               icon: const Icon(Icons.public),
               label: const Text('Descarregar pair_chess.json'),
-              style: FilledButton.styleFrom(backgroundColor: verd),
+              style: FilledButton.styleFrom(
+                backgroundColor: verd,
+                minimumSize: const Size(230, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
             ),
           ],
         ),

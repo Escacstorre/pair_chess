@@ -242,4 +242,38 @@ void main() {
       expect(header, contains('Pts equip'));
     });
   });
+
+  group('Opcionals per defecte (mana el número)', () {
+    test('torneig nou: Berger, 5 equips amb número i Torneig exemple', () {
+      final t = Torneig.nou();
+      expect(t.sistema, Sistema.berger);
+      expect(t.equips.length, 5);
+      expect(t.equips.map((e) => e.numeroSorteig), [1, 2, 3, 4, 5]);
+      expect(t.nomVisible, 'Torneig exemple');
+    });
+
+    test('sense noms d\'equip ni de jugador el Berger genera igualment', () {
+      final t = Torneig.nou();
+      final rondes = generaBerger(t);
+      expect(rondes.length, 5);
+      // La foto dels taulers usa l\'etiqueta Jugador <equip>.<tauler>.
+      final primer = rondes.first.encontres.first.taulers.first;
+      expect(primer.jugadorLocal, startsWith('Jugador '));
+      expect(etiquetaEquip(t, t.equips[2]), 'Equip 3');
+      expect(etiquetaJugador(t, t.equips[2], 1), 'Jugador 3.2');
+
+      ompleResultats(t, '1');
+      final pub = exportacioPublicacio(t);
+      expect(pub['torneig'], 'Torneig exemple');
+      final equips = pub['equips'] as List;
+      expect((equips[1] as List)[1], 'Equip 1');
+      expect((equips[1] as List)[3], 'Jugador 1.1');
+    });
+
+    test('amb noms escrits, les etiquetes són els noms', () {
+      final t = torneigAmbEquips(3);
+      expect(etiquetaEquip(t, t.equips[1]), 'Equip 2');
+      expect(etiquetaJugador(t, t.equips[0], 0), 'Jugador 1.1');
+    });
+  });
 }

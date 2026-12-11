@@ -49,26 +49,36 @@ List<int> assignaNumerosSorteig(List<Equip> equips, [Random? random]) {
   return numeros;
 }
 
+/// Etiqueta d'un equip: el nom si n'hi ha, si no «Equip `<número>`»
+/// (el número de sorteig, o la posició si no s'ha sorteat).
+String etiquetaEquip(Torneig t, Equip e) {
+  if (e.nom.trim().isNotEmpty) return e.nom.trim();
+  final idx = t.equips.indexOf(e);
+  final num = e.numeroSorteig > 0 ? e.numeroSorteig : idx + 1;
+  return 'Equip $num';
+}
+
+/// Etiqueta d'un jugador: el nom si n'hi ha, si no «Jugador `<equip>.<tauler>`».
+String etiquetaJugador(Torneig t, Equip e, int indexTauler) {
+  final j = indexTauler < e.jugadors.length ? e.jugadors[indexTauler] : null;
+  if (j != null && j.nom.trim().isNotEmpty) return j.nom.trim();
+  final idx = t.equips.indexOf(e);
+  final numEquip = e.numeroSorteig > 0 ? e.numeroSorteig : idx + 1;
+  return 'Jugador $numEquip.${indexTauler + 1}';
+}
+
 List<String> valida(Torneig t) {
   final errors = <String>[];
   if (t.equips.length < 2) {
     errors.add('Calen com a mínim 2 equips.');
   }
+  // Els noms d'equip i de jugador són opcionals: el número de sorteig
+  // i el tauler ja identifiquen cadascú. Només es vigilen els duplicats.
   final noms = <String>{};
-  for (var i = 0; i < t.equips.length; i++) {
-    final e = t.equips[i];
+  for (final e in t.equips) {
     final nom = e.nom.trim();
-    if (nom.isEmpty) {
-      errors.add('L\'equip ${i + 1} no té nom.');
-    } else if (!noms.add(nom.toLowerCase())) {
+    if (nom.isNotEmpty && !noms.add(nom.toLowerCase())) {
       errors.add('Nom d\'equip repetit: $nom.');
-    }
-    for (var b = 0; b < t.taulers; b++) {
-      final j = b < e.jugadors.length ? e.jugadors[b] : null;
-      if (j == null || j.nom.trim().isEmpty) {
-        final qui = nom.isEmpty ? 'Equip ${i + 1}' : nom;
-        errors.add('A $qui li falta el jugador del tauler ${b + 1}.');
-      }
     }
   }
   if (t.sistema == Sistema.berger) {
@@ -203,44 +213,40 @@ Encontre _creaEncontre(Torneig t, Equip local, Equip visitant, int taula) {
       final jv = jugadorDe(visitant, i);
       return ParellTauler(
         tauler: i + 1,
-        jugadorLocal: (jl == null || jl.nom.trim().isEmpty)
-            ? 'Sense jugador'
-            : jl.nom,
+        jugadorLocal: etiquetaJugador(t, local, i),
         eloLocal: jl?.elo,
-        jugadorVisitant: (jv == null || jv.nom.trim().isEmpty)
-            ? 'Sense jugador'
-            : jv.nom,
+        jugadorVisitant: etiquetaJugador(t, visitant, i),
         eloVisitant: jv?.elo,
       );
     }),
   );
 }
 
-/// Estadísticas de localía histórica para equilibrar colores.
-class _Localia {
-  final homes = <String, int>{};
-  final aways = <String, int>{};
+/// Estadístiques de localia història per equilibrar els colors.
+class _EquilibriLocalia {
+  final locals = <String, int>{};
+  final visitants = <String, int>{};
 
   void registra(String local, String visitant) {
-    homes[local] = (homes[local] ?? 0) + 1;
-    aways[visitant] = (aways[visitant] ?? 0) + 1;
+    locals[local] = (locals[local] ?? 0) + 1;
+    visitants[visitant] = (visitants[visitant] ?? 0) + 1;
   }
 
-  int _h(String id) => homes[id] ?? 0;
-  int _v(String id) => aways[id] ?? 0;
+  int _nLocals(String id) => locals[id] ?? 0;
+  int _nVisitants(String id) => visitants[id] ?? 0;
 
   /// Elige quién juega de local minimizando el desequilibrio casa/fuera.
   (Equip, Equip) assigna(Equip a, Equip b) {
     int cost(Equip local, Equip visitant) =>
-        ((_h(local.id) + 1 - _v(local.id)).abs()) +
-        ((_h(visitant.id) - (_v(visitant.id) + 1)).abs());
+        ((_nLocals(local.id) + 1 - _nVisitants(local.id)).abs()) +
+        ((_nLocals(visitant.id) - (_nVisitants(visitant.id) + 1)).abs());
     if (cost(a, b) <= cost(b, a)) return (a, b);
     return (b, a);
   }
 }
 
-_Localia _localiaDe(Torneig t) {
-  final l = _Localia();
+_EquilibriLocalia _equilibriDe(Torneig t) {
+  final l = _EquilibriLocalia();
   for (final r in t.rondes) {
     for (final e in r.encontres) {
       l.registra(e.equipLocalId, e.equipVisitantId);
@@ -262,7 +268,7 @@ List<Ronda> generaBerger(Torneig t) {
   final n = ordenats.length;
   final ambForat = <Equip?>[...ordenats, if (n.isOdd) null];
   final m = ambForat.length;
-  final localia = _Localia();
+  final localia = _EquilibriLocalia();
   final idPerNum = {for (final e in ordenats) e.id: e};
 
   var arr = List<Equip?>.from(ambForat);
@@ -304,7 +310,7 @@ List<Ronda> generaBerger(Torneig t) {
       if (inverteix) {
         // La segunda vuelta invierte la localía de la primera: hay que
         // reproducir la misma elección que se hizo entonces. Como
-        // _Localia ya lleva el registro de la ida, damos la vuelta.
+        // _EquilibriLocalia ya lleva el registro de la ida, damos la vuelta.
         local = b;
         visitant = a;
       } else {
@@ -430,7 +436,7 @@ Ronda generaRondaSuissa(Torneig t) {
     solucio = parelles;
   }
 
-  final localia = _localiaDe(t);
+  final localia = _equilibriDe(t);
   final encontres = <Encontre>[];
   var taula = 1;
   for (final (a, b) in solucio!) {
@@ -453,7 +459,11 @@ Ronda generaRondaSuissa(Torneig t) {
 // ---------------------------------------------------------------------------
 
 Map<String, dynamic> exportacioPublicacio(Torneig t) {
-  String nomDe(String id) => t.equipPerId(id)?.nom ?? id;
+  String nomDe(String id) {
+    final e = t.equipPerId(id);
+    return e == null ? id : etiquetaEquip(t, e);
+  }
+
   String numDe(String id) {
     final e = t.equipPerId(id);
     return (e == null || e.numeroSorteig == 0)
@@ -475,9 +485,9 @@ Map<String, dynamic> exportacioPublicacio(Torneig t) {
       final j = e.jugadors[i];
       equipsRows.add([
         numDe(e.id),
-        e.nom,
+        etiquetaEquip(t, e),
         '${i + 1}',
-        j.nom,
+        etiquetaJugador(t, e, i),
         j.elo?.toString() ?? '',
       ]);
     }
@@ -542,7 +552,7 @@ Map<String, dynamic> exportacioPublicacio(Torneig t) {
           [
             '${i + 1}',
             numDe(files[i].equip.id),
-            files[i].equip.nom,
+            etiquetaEquip(t, files[i].equip),
             formatPunts(files[i].ptsEquip),
             formatPunts(files[i].ptsTauler),
             '${files[i].guanyats}',
@@ -557,7 +567,7 @@ Map<String, dynamic> exportacioPublicacio(Torneig t) {
 
   return {
     'versio': Torneig.versio,
-    'torneig': t.nom,
+    'torneig': t.nomVisible,
     'equips': equipsRows,
     'rondes': rondesMap,
     'classificacions': classificacionsMap,

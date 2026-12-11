@@ -233,9 +233,7 @@ class _RondesPantallaState extends State<RondesPantalla> {
   Widget _targetaEncontre(Torneig t, Ronda ronda, Encontre enc) {
     final local = t.equipPerId(enc.equipLocalId);
     final visitant = t.equipPerId(enc.equipVisitantId);
-    String etiqueta(Equip? e) => e == null
-        ? '?'
-        : '${e.numeroSorteig > 0 ? '${e.numeroSorteig} · ' : ''}${e.nom}';
+    String etiqueta(Equip? e) => e == null ? '?' : etiquetaEquip(t, e);
     final bloquejat = ronda.tancada;
 
     return Container(
@@ -247,29 +245,60 @@ class _RondesPantallaState extends State<RondesPantalla> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(
+            'Taula ${enc.taula}',
+            style: const TextStyle(fontSize: 12, color: textCol),
+          ),
           Row(
             children: [
               Expanded(
                 child: Text(
-                  'Taula ${enc.taula}: ${etiqueta(local)} — ${etiqueta(visitant)}',
+                  etiqueta(local),
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     color: titol,
                   ),
                 ),
               ),
-              if (enc.resultatEquip.isNotEmpty)
-                Chip(
-                  label: Text(
-                    enc.resultatEquip,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: pri,
-                    ),
+              const CircleAvatar(
+                radius: 15,
+                backgroundColor: pri,
+                child: Text(
+                  'VS',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
                   ),
                 ),
+              ),
+              Expanded(
+                child: Text(
+                  etiqueta(visitant),
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: titol,
+                  ),
+                ),
+              ),
             ],
           ),
+          if (enc.resultatEquip.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Chip(
+                backgroundColor: pri.withValues(alpha: .10),
+                side: BorderSide.none,
+                label: Text(
+                  enc.resultatEquip,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: pri,
+                  ),
+                ),
+              ),
+            ),
           const SizedBox(height: 6),
           for (final tab in enc.taulers) ...[
             Row(
@@ -277,15 +306,21 @@ class _RondesPantallaState extends State<RondesPantalla> {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: CircleAvatar(
-                    radius: 12,
-                    backgroundColor: pri.withValues(alpha: .12),
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: tab.tauler.isOdd ? Colors.white : titol,
+                      border: Border.all(color: textCol.withValues(alpha: .55)),
+                    ),
+                    alignment: Alignment.center,
                     child: Text(
                       '${tab.tauler}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: pri,
+                        color: tab.tauler.isOdd ? titol : Colors.white,
                       ),
                     ),
                   ),

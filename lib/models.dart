@@ -279,9 +279,17 @@ class Torneig {
   List<Equip> equips;
   List<Ronda> rondes;
 
-  factory Torneig.nou() => Torneig();
+  /// Torneig per defecte: tots contra tots (Berger), 4 taulers, 5 equips
+  /// amb número de sorteig 1..5 i noms buits (són opcionals: mana el número).
+  factory Torneig.nou() => Torneig(
+    sistema: Sistema.berger,
+    equips: [for (var i = 1; i <= 5; i++) Equip.buit('e$i', i, 4)],
+  );
 
   static const versio = 1;
+
+  /// Nom visible: si no s'ha escrit cap nom, el torneig es diu «Torneig exemple».
+  String get nomVisible => nom.trim().isEmpty ? 'Torneig exemple' : nom.trim();
 
   bool get bloquejat => rondes.isNotEmpty;
 

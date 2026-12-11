@@ -37,24 +37,51 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
     return Scaffold(
       backgroundColor: suau,
       appBar: AppBar(
-        backgroundColor: pri,
+        backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        elevation: 0,
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(gradient: gradientPri),
+        ),
+        title: Row(
           children: [
-            const Text(
-              'pair_chess — emparellador per equips',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .22),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: const Text(
+                '♟',
+                style: TextStyle(fontSize: 20, color: Colors.white),
+              ),
             ),
-            Text(
-              _torneig.nom.isEmpty ? 'Sense sessió desada' : _torneig.nom,
-              style: const TextStyle(fontSize: 12),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'pair_chess — emparellador per equips',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    _torneig.nomVisible,
+                    style: const TextStyle(fontSize: 12),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
       ),
       body: pantalles[_seccio],
       bottomNavigationBar: NavigationBar(
+        backgroundColor: Colors.white,
+        indicatorColor: pri.withValues(alpha: .16),
         selectedIndex: _seccio,
         onDestinationSelected: (i) => setState(() => _seccio = i),
         destinations: const [

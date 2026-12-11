@@ -15,7 +15,7 @@ L'eina és genèrica: serveix per a aquest memorial i per a qualsevol altre torn
 ## Què fa
 
 - Configurar un torneig: nom, nombre de rondes, taulers per encontre i equips.
-- Registrar equips amb els jugadors **ordenats per tauler** (tauler 1, 2, 3…), amb Elo opcional.
+- Registrar equips amb els jugadors **ordenats per tauler** (tauler 1, 2, 3…), amb Elo opcional. Els noms d'equip i de jugador són **opcionals**: sense nom s'usen les etiquetes «Equip \<número\>» i «Jugador \<equip\>.\<tauler\>» (p. ex. `Jugador 3.2`), i el nom del torneig buit es publica com a «Torneig exemple». El torneig nou neix amb el Berger per defecte, amb 5 equips numerats de l'1 al 5, llest per generar sense escriure cap nom.
 - **Sorteig de números**: botó per assignar a l'atzar un número únic a cada equip (1..n) o edició manual. El número identifica l'equip en els emparellaments Berger.
 - Emparellar rondes en dos sistemes:
   - **Suís per equips**, ronda a ronda segons la classificació.

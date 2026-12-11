@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 
 const pri = Color(0xFF051EF5);
+const priFosc = Color(0xFF03128F);
+
+const gradientPri = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [pri, priFosc],
+);
 const titol = Color(0xFF060201);
 const textCol = Color(0xFF666666);
 const suau = Color(0xFFF3F3F3);

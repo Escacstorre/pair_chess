@@ -70,8 +70,32 @@ class ClassificacioPantalla extends StatelessWidget {
                 rows: [
                   for (var i = 0; i < files.length; i++)
                     DataRow(
+                      color: i == 0
+                          ? WidgetStatePropertyAll(
+                              taronja.withValues(alpha: .18),
+                            )
+                          : null,
                       cells: [
-                        DataCell(Text('${i + 1}')),
+                        DataCell(
+                          CircleAvatar(
+                            radius: 13,
+                            backgroundColor: i == 0
+                                ? taronja
+                                : i == 1
+                                ? const Color(0xFFBDBDBD)
+                                : i == 2
+                                ? const Color(0xFFCD7F32)
+                                : suau,
+                            child: Text(
+                              '${i + 1}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: i < 3 ? Colors.white : textCol,
+                              ),
+                            ),
+                          ),
+                        ),
                         DataCell(
                           Text(
                             files[i].equip.numeroSorteig == 0
@@ -79,11 +103,14 @@ class ClassificacioPantalla extends StatelessWidget {
                                 : '${files[i].equip.numeroSorteig}',
                           ),
                         ),
-                        DataCell(Text(files[i].equip.nom)),
+                        DataCell(Text(etiquetaEquip(torneig, files[i].equip))),
                         DataCell(
                           Text(
                             formatPunts(files[i].ptsEquip),
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: pri,
+                            ),
                           ),
                         ),
                         DataCell(Text(formatPunts(files[i].ptsTauler))),

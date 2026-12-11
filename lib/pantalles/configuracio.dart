@@ -46,33 +46,53 @@ class _ConfiguracioPantallaState extends State<ConfiguracioPantalla> {
       padding: const EdgeInsets.all(16),
       children: [
         Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: gradientPri,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: pri.withValues(alpha: .25),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Configuració del torneig',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              SizedBox(height: 4),
+              Text(
+                'Sense noms també funciona: cada equip i jugador '
+                's\'identifica pel seu número. El nom del torneig va '
+                'buit i es diu «Torneig exemple».',
+                style: TextStyle(fontSize: 13, color: Colors.white70),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
           padding: const EdgeInsets.all(14),
           decoration: decoTargeta(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Configuració del torneig',
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.bold,
-                  color: titol,
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Aquesta eina no desa res al servidor: tot viu a la sessió. '
-                'Abans de tancar la pàgina, descarrega el fitxer del torneig a Exportar.',
-                style: TextStyle(fontSize: 13, color: textCol),
-              ),
-              const SizedBox(height: 14),
               TextFormField(
                 key: const ValueKey('nom-torneig'),
                 initialValue: t.nom,
                 enabled: !bloquejat,
                 decoration: decoCamp(
-                  'Nom del torneig',
-                  ajuda: 'p. ex. Memorial Ferran Bechini Bassons 2026',
+                  'Nom del torneig (opcional)',
+                  ajuda: 'Si va buit es dirà «Torneig exemple».',
                 ),
                 onChanged: (v) {
                   t.nom = v;
@@ -84,36 +104,40 @@ class _ConfiguracioPantallaState extends State<ConfiguracioPantalla> {
                 'Sistema d\'emparellament',
                 style: TextStyle(fontWeight: FontWeight.w600, color: titol),
               ),
-              Material(
-                type: MaterialType.transparency,
-                child: RadioGroup<Sistema>(
-                  groupValue: t.sistema,
-                  onChanged: (v) {
-                    if (v == null) return;
-                    t.sistema = v;
-                    _canvi();
-                  },
-                  child: Column(
-                    children: [
-                      RadioListTile<Sistema>(
-                        value: Sistema.suis,
-                        enabled: !bloquejat,
-                        title: const Text('Suís per equips'),
-                        subtitle: const Text(
-                          'Ronda a ronda segons la classificació, sense repetir rival',
-                        ),
-                      ),
-                      RadioListTile<Sistema>(
-                        value: Sistema.berger,
-                        enabled: !bloquejat,
-                        title: const Text('Tots contra tots (Berger)'),
-                        subtitle: const Text(
-                          'Calendari complet des de l\'inici, per número de sorteig',
-                        ),
-                      ),
-                    ],
+              const SizedBox(height: 6),
+              SegmentedButton<Sistema>(
+                segments: const [
+                  ButtonSegment(
+                    value: Sistema.suis,
+                    icon: Icon(Icons.swap_horiz),
+                    label: Text('Suís per equips'),
+                  ),
+                  ButtonSegment(
+                    value: Sistema.berger,
+                    icon: Icon(Icons.groups),
+                    label: Text('Tots contra tots'),
+                  ),
+                ],
+                selected: {t.sistema},
+                showSelectedIcon: false,
+                onSelectionChanged: bloquejat
+                    ? null
+                    : (seleccio) {
+                        t.sistema = seleccio.first;
+                        _canvi();
+                      },
+                style: const ButtonStyle(
+                  padding: WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(vertical: 10),
                   ),
                 ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                t.sistema == Sistema.berger
+                    ? 'Berger: calendari complet des de l\'inici, per número de sorteig.'
+                    : 'Suís: ronda a ronda segons la classificació, sense repetir rival.',
+                style: const TextStyle(fontSize: 13, color: textCol),
               ),
               if (t.sistema == Sistema.berger)
                 Material(

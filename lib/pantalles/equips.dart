@@ -52,8 +52,10 @@ class _EquipsPantallaState extends State<EquipsPantalla> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Jugadores ordenados por tauler (el primero juega el tauler 1). '
-                'Hi ha ${t.taulers} taulers per encontre.',
+                'Jugadors ordenats per tauler (el primer juga el tauler 1). '
+                'Hi ha ${t.taulers} taulers per encontre. Els noms són '
+                'opcionals: sense nom, cada equip i jugador s\'identifica '
+                'pel seu número (p. ex. Jugador 3.2).',
                 style: const TextStyle(fontSize: 13, color: textCol),
               ),
               const SizedBox(height: 10),
@@ -135,15 +137,39 @@ class _EquipsPantallaState extends State<EquipsPantalla> {
         children: [
           Row(
             children: [
-              Expanded(
+              CircleAvatar(
+                radius: 21,
+                backgroundColor: pri,
                 child: Text(
-                  'Equip ${index + 1}'
-                  '${e.numeroSorteig > 0 ? ' · Nº ${e.numeroSorteig}' : ''}',
+                  '${e.numeroSorteig > 0 ? e.numeroSorteig : index + 1}',
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: titol,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
                   ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      etiquetaEquip(t, e),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: titol,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      e.sumaElo > 0
+                          ? 'Suma Elo ${e.sumaElo}'
+                          : 'Sense noms: mana el número',
+                      style: const TextStyle(fontSize: 12, color: textCol),
+                    ),
+                  ],
                 ),
               ),
               SizedBox(
@@ -174,7 +200,7 @@ class _EquipsPantallaState extends State<EquipsPantalla> {
           TextFormField(
             key: ValueKey('equip-${e.id}-nom'),
             initialValue: e.nom,
-            decoration: decoCamp('Nom de l\'equip'),
+            decoration: decoCamp('Nom de l\'equip (opcional)'),
             onChanged: (v) {
               e.nom = v;
               widget.onChanged();
@@ -184,18 +210,22 @@ class _EquipsPantallaState extends State<EquipsPantalla> {
           for (var b = 0; b < e.jugadors.length; b++) ...[
             Row(
               children: [
-                SizedBox(
-                  width: 34,
-                  child: CircleAvatar(
-                    radius: 14,
-                    backgroundColor: pri.withValues(alpha: .12),
-                    child: Text(
-                      '${b + 1}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: pri,
-                      ),
+                Container(
+                  width: 28,
+                  height: 28,
+                  margin: const EdgeInsets.only(right: 8),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: b.isEven ? Colors.white : titol,
+                    border: Border.all(color: textCol.withValues(alpha: .55)),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    '${b + 1}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: b.isEven ? titol : Colors.white,
                     ),
                   ),
                 ),
@@ -204,7 +234,7 @@ class _EquipsPantallaState extends State<EquipsPantalla> {
                   child: TextFormField(
                     key: ValueKey('equip-${e.id}-jugador-$b'),
                     initialValue: e.jugadors[b].nom,
-                    decoration: decoCamp('Jugador tauler ${b + 1}'),
+                    decoration: decoCamp('Jugador ${b + 1} (opcional)'),
                     onChanged: (v) {
                       e.jugadors[b].nom = v;
                       widget.onChanged();
