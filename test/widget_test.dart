@@ -7,6 +7,6 @@ void main() {
     await tester.pump();
 
     expect(find.text('Configuració del torneig'), findsOneWidget);
-    expect(find.text('pair_chess — emparellador per equips'), findsOneWidget);
+    expect(find.text('Pair Chess'), findsOneWidget);
   });
 }

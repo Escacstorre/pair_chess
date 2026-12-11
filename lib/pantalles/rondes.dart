@@ -355,8 +355,8 @@ class _RondesPantallaState extends State<RondesPantalla> {
                       // Color del visitant: el contrari del local
                       // (negre al tauler 1, blanc al 2, alternant).
                       Container(
-                        width: 16,
-                        height: 16,
+                        width: 24,
+                        height: 24,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: tab.tauler.isOdd ? titol : Colors.white,

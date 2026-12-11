@@ -1,4 +1,4 @@
-# pair_chess — Emparellador per equips
+# Pair Chess — Emparellador d'escacs per equips
 
 Eina web (Flutter Web) per organitzar tornejos d'escacs **per equips**: crear els equips i els seus jugadors, emparellar les rondes, introduir els resultats per tauler i publicar els emparellaments, els resultats i la classificació en una pàgina web.
 

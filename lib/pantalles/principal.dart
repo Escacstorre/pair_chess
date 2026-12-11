@@ -64,11 +64,11 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'pair_chess — emparellador per equips',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                    'Pair Chess',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   Text(
-                    _torneig.nomVisible,
+                    'Emparellador d\'escacs per equips · ${_torneig.nomVisible}',
                     style: const TextStyle(fontSize: 12),
                     overflow: TextOverflow.ellipsis,
                   ),

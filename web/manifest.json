@@ -1,6 +1,6 @@
 {
-    "name": "pair_chess",
-    "short_name": "pair_chess",
+    "name": "Pair Chess",
+    "short_name": "Pair Chess",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
