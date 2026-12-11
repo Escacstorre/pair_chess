@@ -349,10 +349,31 @@ class _RondesPantallaState extends State<RondesPantalla> {
                   ],
                 ),
                 Expanded(
-                  child: Text(
-                    tab.jugadorVisitant,
-                    textAlign: TextAlign.end,
-                    style: const TextStyle(fontSize: 13, color: titol),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      // Color del visitant: el contrari del local
+                      // (negre al tauler 1, blanc al 2, alternant).
+                      Container(
+                        width: 16,
+                        height: 16,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: tab.tauler.isOdd ? titol : Colors.white,
+                          border: Border.all(
+                            color: textCol.withValues(alpha: .55),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          tab.jugadorVisitant,
+                          textAlign: TextAlign.end,
+                          style: const TextStyle(fontSize: 13, color: titol),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
