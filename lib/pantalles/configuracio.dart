@@ -19,6 +19,7 @@ class ConfiguracioPantalla extends StatefulWidget {
 }
 
 class _ConfiguracioPantallaState extends State<ConfiguracioPantalla> {
+  bool _mostraAjudaMetode = false;
   late int _numEquips;
   late final TextEditingController _cEquips;
   late final TextEditingController _cTaulers;
@@ -254,36 +255,47 @@ class _ConfiguracioPantallaState extends State<ConfiguracioPantalla> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.help_outline, size: 18, color: pri),
-                        const SizedBox(width: 6),
-                        Expanded(
+                        IconButton(
+                          icon: const Icon(Icons.help_outline, color: pri),
+                          tooltip: 'Com es calcula aquest mètode?',
+                          onPressed: () => setState(
+                            () => _mostraAjudaMetode = !_mostraAjudaMetode,
+                          ),
+                        ),
+                        if (_mostraAjudaMetode)
+                          Expanded(
+                            child: Text(
+                              titolMetode(t.metode),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: pri,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    if (_mostraAjudaMetode) ...[
+                      const SizedBox(height: 6),
+                      for (final linia in ajudaMetode(t.metode, t.taulers))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
                           child: Text(
-                            titolMetode(t.metode),
+                            '• $linia',
                             style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: pri,
+                              fontSize: 13,
+                              color: textCol,
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    for (final linia in ajudaMetode(t.metode, t.taulers))
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text(
-                          '• $linia',
-                          style: const TextStyle(fontSize: 13, color: textCol),
+                      const Text(
+                        'Tens el detall complet a la secció Ajuda.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontStyle: FontStyle.italic,
+                          color: textCol,
                         ),
                       ),
-                    const Text(
-                      'Tens el detall complet a la secció Ajuda.',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontStyle: FontStyle.italic,
-                        color: textCol,
-                      ),
-                    ),
+                    ],
                   ],
                 ),
               ),

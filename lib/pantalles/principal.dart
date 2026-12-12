@@ -29,11 +29,11 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
       EquipsPantalla(torneig: _torneig, onChanged: _refresca),
       RondesPantalla(torneig: _torneig, onChanged: _refresca),
       ClassificacioPantalla(torneig: _torneig),
-      AjudaPantalla(torneig: _torneig),
       ExportaPantalla(
         torneig: _torneig,
         onImporta: (n) => setState(() => _torneig = n),
       ),
+      AjudaPantalla(torneig: _torneig),
     ];
 
     return Scaffold(
