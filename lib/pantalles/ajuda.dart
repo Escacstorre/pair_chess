@@ -122,10 +122,10 @@ class AjudaPantalla extends StatelessWidget {
         const SizedBox(height: 10),
         _seccio('Resultats per tauler', Icons.checklist, [
           _vinyetes(const [
-            '1-0 — guanya el jugador de l\'esquerra (el local del tauler).',
-            '½-½ — taules.',
-            '0-1 — perd el jugador de l\'esquerra.',
-            '+ − / − + — incompareixença (compta com a victòria 1-0 / 0-1).',
+            '1 - 0 — guanya el jugador de l\'esquerra (el local del tauler).',
+            '½ - ½ — taules.',
+            '0 - 1 — perd el jugador de l\'esquerra.',
+            '+ − / − + — incompareixença (compta com a victòria 1 - 0 / 0 - 1).',
             '0-0 — cap dels dos juga aquell tauler (0 punts per a tothom).',
             'El resultat de l\'encontre és la suma dels taulers (p. ex. 2½–1½) i només es compta quan tots els taulers tenen resultat.',
           ]),

@@ -7,12 +7,12 @@ import '../motor.dart';
 /// Opcions del desplegable de resultat de cada tauler: (valor intern, text).
 const _opcionsResultat = [
   ('', '—'),
-  ('1', '1-0'),
-  ('½', '½-½'),
-  ('0', '0-1'),
+  ('1', '1 - 0'),
+  ('½', '½ - ½'),
+  ('0', '0 - 1'),
   ('+', '+ −'),
   ('-', '− +'),
-  ('0-0', '0-0'),
+  ('0-0', '0 - 0'),
 ];
 
 class RondesPantalla extends StatefulWidget {

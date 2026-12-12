@@ -72,7 +72,7 @@ Només es pot generar la ronda següent quan l'anterior està completa (o es con
 2. **Equips i jugadors**: afegeix cada equip amb els jugadors en ordre de tauler (el primer juga el tauler 1). L'Elo és opcional, però ordena el sorteig inicial del suís.
 3. **Sortir els números** (Berger): el botó assigna l'1..n a l'atzar; els pots canviar a mà.
 4. **Emparellaments**: al Berger el calendari complet apareix en generar-lo; al suís es genera ronda a ronda. Pots corregir creuaments abans de començar la ronda.
-5. **Resultats**: per tauler, amb un desplegable `1-0 / ½-½ / 0-1 / + − / − + / 0-0` (les incomparecències, amb el menys tipogràfic en negreta). El resultat de l'encontre es calcula sol.
+5. **Resultats**: per tauler, amb un desplegable `1 - 0 / ½ - ½ / 0 - 1 / + − / − + / 0 - 0` (les incomparecències, amb el menys tipogràfic en negreta). El resultat de l'encontre es calcula sol.
 6. **Publicar**: descarrega `pair_chess.json` i desa'l a la carpeta de Drive (a baix s'explica).
 7. **Desar el torneig**: descarrega el JSON intern abans de tancar, per poder-lo importar i continuar un altre dia.
 
