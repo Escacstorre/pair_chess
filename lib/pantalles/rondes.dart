@@ -332,8 +332,21 @@ class _RondesPantallaState extends State<RondesPantalla> {
                     style: const TextStyle(fontSize: 13, color: titol),
                   ),
                 ),
-                SizedBox(
-                  width: 104,
+                Container(
+                  width: 108,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: pri.withValues(alpha: .30)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: .04),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
                   child: DropdownButton<String>(
                     value: tab.resultat,
                     isDense: true,
@@ -343,10 +356,10 @@ class _RondesPantallaState extends State<RondesPantalla> {
                       color: pri,
                       size: 20,
                     ),
-                    underline: Container(
-                      height: 1,
-                      color: pri.withValues(alpha: .35),
-                    ),
+                    underline: const SizedBox.shrink(),
+                    dropdownColor: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    elevation: 6,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,

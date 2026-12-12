@@ -215,90 +215,91 @@ class _ConfiguracioPantallaState extends State<ConfiguracioPantalla> {
                 style: TextStyle(fontWeight: FontWeight.w600, color: titol),
               ),
               const SizedBox(height: 6),
-              SegmentedButton<MetodeClassificacio>(
-                segments: const [
-                  ButtonSegment(
-                    value: MetodeClassificacio.perMatch,
-                    icon: Icon(Icons.emoji_events_outlined),
-                    label: Text('Per match'),
+              Row(
+                children: [
+                  Expanded(
+                    child: SegmentedButton<MetodeClassificacio>(
+                      segments: const [
+                        ButtonSegment(
+                          value: MetodeClassificacio.perMatch,
+                          icon: Icon(Icons.emoji_events_outlined),
+                          label: Text('Per match'),
+                        ),
+                        ButtonSegment(
+                          value: MetodeClassificacio.perTauler,
+                          icon: Icon(Icons.table_chart_outlined),
+                          label: Text('Per tauler'),
+                        ),
+                      ],
+                      selected: {t.metode},
+                      showSelectedIcon: false,
+                      onSelectionChanged: bloquejat
+                          ? null
+                          : (seleccio) {
+                              t.metode = seleccio.first;
+                              _canvi();
+                            },
+                      style: const ButtonStyle(
+                        padding: WidgetStatePropertyAll(
+                          EdgeInsets.symmetric(vertical: 10),
+                        ),
+                      ),
+                    ),
                   ),
-                  ButtonSegment(
-                    value: MetodeClassificacio.perTauler,
-                    icon: Icon(Icons.table_chart_outlined),
-                    label: Text('Per tauler'),
+                  IconButton(
+                    icon: const Icon(Icons.help_outline, color: pri, size: 26),
+                    tooltip: 'Com es calcula aquest mètode?',
+                    onPressed: () => setState(
+                      () => _mostraAjudaMetode = !_mostraAjudaMetode,
+                    ),
                   ),
                 ],
-                selected: {t.metode},
-                showSelectedIcon: false,
-                onSelectionChanged: bloquejat
-                    ? null
-                    : (seleccio) {
-                        t.metode = seleccio.first;
-                        _canvi();
-                      },
-                style: const ButtonStyle(
-                  padding: WidgetStatePropertyAll(
-                    EdgeInsets.symmetric(vertical: 10),
-                  ),
-                ),
               ),
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: pri.withValues(alpha: .07),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.help_outline, color: pri),
-                          tooltip: 'Com es calcula aquest mètode?',
-                          onPressed: () => setState(
-                            () => _mostraAjudaMetode = !_mostraAjudaMetode,
-                          ),
+              if (_mostraAjudaMetode) ...[
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: pri.withValues(alpha: .07),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        titolMetode(t.metode),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: pri,
                         ),
-                        if (_mostraAjudaMetode)
-                          Expanded(
+                      ),
+                      if (_mostraAjudaMetode) ...[
+                        const SizedBox(height: 6),
+                        for (final linia in ajudaMetode(t.metode, t.taulers))
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
                             child: Text(
-                              titolMetode(t.metode),
+                              '• $linia',
                               style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: pri,
+                                fontSize: 13,
+                                color: textCol,
                               ),
                             ),
                           ),
-                      ],
-                    ),
-                    if (_mostraAjudaMetode) ...[
-                      const SizedBox(height: 6),
-                      for (final linia in ajudaMetode(t.metode, t.taulers))
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: Text(
-                            '• $linia',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: textCol,
-                            ),
+                        const Text(
+                          'Tens el detall complet a la secció Ajuda.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontStyle: FontStyle.italic,
+                            color: textCol,
                           ),
                         ),
-                      const Text(
-                        'Tens el detall complet a la secció Ajuda.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontStyle: FontStyle.italic,
-                          color: textCol,
-                        ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
+              ],
               if (t.sistema == Sistema.berger)
                 Material(
                   type: MaterialType.transparency,
