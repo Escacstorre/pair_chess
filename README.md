@@ -57,15 +57,18 @@ L'equip local juga amb blanques als taulers senars (1, 3, 5…) i amb negres als
 
 - Resultat per tauler: `1` (guanya el local del tauler), `½`, `0`, `+`/`-` (guanya/perd per incompareixença, compta 1/0), `0-0`.
 - Resultat de l'encontre: suma de punts de tauler, p. ex. `2½–1½`.
-- Punts d'equip: victòria **2**, empat **1**, derrota **0**.
-- Classificació: 1r punts d'equip · 2n punts de tauler totals · 3r Sonneborn-Berger (punts d'equip dels rivals guanyats/empatats) · 4t nombre de victòries · 5è suma d'Elo · 6è número de sorteig/ordre inicial.
-- *Bye*/descans: compta com a victòria d'encontre (2 punts d'equip) llevat que es configuri una altra cosa.
+- El mètode de classificació es tria a la configuració (i queda bloquejat en generar la primera ronda):
+  - **Per match (punts d'encontre), per defecte:** victòria **2**, empat **1**, derrota **0** segons qui treu més punts de tauler a l'encontre (amb 4 taulers, guanyar comença a 2½–1½). Ordenació: punts d'equip → punts de tauler totals → Sonneborn-Berger (punts d'equip dels rivals guanyats/empatats) → nombre de victòries → suma d'Elo → número de sorteig.
+  - **Per punts totals de tauler:** no hi ha punts d'encontre; mana la suma de punts de tauler de tot el torneig. Ordenació: punts de tauler totals → directe (punts de tauler només contra els equips amb els mateixos totals) → Sonneborn-Berger de tauler → nombre de victòries d'encontre → suma d'Elo → número de sorteig.
+- *Bye*/descans: al mètode per match compta com a victòria d'encontre (2 punts d'equip); al de tauler compta com el màxim de taulers (com un 4–0 amb 4 taulers).
+- Els fitxers de torneig antics, sense el camp nou del mètode, s'importen com a *per match*.
+- La secció **Ajuda** de l'app (i el panell contextual de Configuració) explica com es calcula cada mètode i com es desempata, segons el que tinguis seleccionat.
 
 Només es pot generar la ronda següent quan l'anterior està completa (o es confirma explícitament), i els emparellaments d'una ronda amb resultats ja no es recalculen sense avís.
 
 ## Flux d'ús (àrbitre)
 
-1. **Crear el torneig**: nom, sistema (suís o Berger), taulers per encontre i nombre d'equips.
+1. **Crear el torneig**: nom, sistema (suís o Berger), mètode de classificació (per match o per punts totals de tauler), taulers per encontre i nombre d'equips.
 2. **Equips i jugadors**: afegeix cada equip amb els jugadors en ordre de tauler (el primer juga el tauler 1). L'Elo és opcional, però ordena el sorteig inicial del suís.
 3. **Sortir els números** (Berger): el botó assigna l'1..n a l'atzar; els pots canviar a mà.
 4. **Emparellaments**: al Berger el calendari complet apareix en generar-lo; al suís es genera ronda a ronda. Pots corregir creuaments abans de començar la ronda.

@@ -210,6 +210,7 @@ class _ExportaPantallaState extends State<ExportaPantalla> {
           '${t.equips.length} equips · ${t.rondes.length} rondes generades · '
               '${t.rondes.where((r) => r.complet).length} rondes completes.\n'
               'Sistema: ${t.sistema == Sistema.berger ? 'Tots contra tots (Berger)' : 'Suís per equips'} · '
+              'Mètode: ${titolMetode(t.metode)} · '
               '${t.taulers} taulers per encontre.',
           const [],
         ),

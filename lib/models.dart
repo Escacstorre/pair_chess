@@ -3,6 +3,15 @@ enum Sistema { suis, berger }
 Sistema sistemaDeJson(dynamic v) =>
     v == 'berger' ? Sistema.berger : Sistema.suis;
 
+/// Com es calcula la classificació:
+/// - perMatch: punts d'encontre (2 victòria, 1 empat, 0 derrota).
+/// - perTauler: només la suma de punts de tauler de tot el torneig.
+enum MetodeClassificacio { perMatch, perTauler }
+
+MetodeClassificacio metodeDeJson(dynamic v) => v == 'perTauler'
+    ? MetodeClassificacio.perTauler
+    : MetodeClassificacio.perMatch;
+
 String _s(dynamic v) => v == null ? '' : '$v';
 
 int? _i(dynamic v) {
@@ -263,6 +272,7 @@ class Torneig {
   Torneig({
     this.nom = '',
     this.sistema = Sistema.suis,
+    this.metode = MetodeClassificacio.perMatch,
     this.anadaTornada = false,
     this.taulers = 4,
     this.rondesPrevistes = 5,
@@ -273,6 +283,7 @@ class Torneig {
 
   String nom;
   Sistema sistema;
+  MetodeClassificacio metode;
   bool anadaTornada;
   int taulers;
   int rondesPrevistes;
@@ -309,6 +320,7 @@ class Torneig {
     'torneig': {
       'nom': nom,
       'sistema': sistema.name,
+      'metodeClassificacio': metode.name,
       'anadaTornada': anadaTornada,
       'taulersPerEncontre': taulers,
       'rondesPrevistes': rondesPrevistes,
@@ -330,6 +342,8 @@ class Torneig {
     final t = Torneig(
       nom: _s(cfg['nom']),
       sistema: sistemaDeJson(cfg['sistema']),
+      // Els fitxers antics no tenen aquest camp: per defecte, per match.
+      metode: metodeDeJson(cfg['metodeClassificacio']),
       anadaTornada: cfg['anadaTornada'] == true,
       taulers: (_i(cfg['taulersPerEncontre']) ?? 4).clamp(1, 16),
       rondesPrevistes: (_i(cfg['rondesPrevistes']) ?? 5).clamp(1, 50),

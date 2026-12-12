@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../estils.dart';
 import '../models.dart';
+import 'ajuda.dart';
 import 'classificacio.dart';
 import 'configuracio.dart';
 import 'equips.dart';
@@ -28,6 +29,7 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
       EquipsPantalla(torneig: _torneig, onChanged: _refresca),
       RondesPantalla(torneig: _torneig, onChanged: _refresca),
       ClassificacioPantalla(torneig: _torneig),
+      AjudaPantalla(torneig: _torneig),
       ExportaPantalla(
         torneig: _torneig,
         onImporta: (n) => setState(() => _torneig = n),
@@ -93,6 +95,7 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
             label: 'Classificació',
           ),
           NavigationDestination(icon: Icon(Icons.ios_share), label: 'Exporta'),
+          NavigationDestination(icon: Icon(Icons.help_outline), label: 'Ajuda'),
         ],
       ),
     );

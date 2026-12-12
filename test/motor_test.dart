@@ -319,4 +319,90 @@ void main() {
       expect(etiquetaJugador(t, t.equips[0], 0), 'Jugador 1.1');
     });
   });
+
+  group('Mètodes de classificació', () {
+    Torneig escenariDoble() {
+      // 5 equips Berger de 4 taulers: l'1 guanya per 2½–1½ a 2, 3 i 4 i
+      // perd 0–4 contra el 5; la resta d'encontres, empats 2–2.
+      final t = torneigAmbEquips(5, taulers: 4);
+      generaBerger(t);
+      for (final ronda in t.rondes) {
+        for (final enc in ronda.encontres) {
+          final nl = t.equipPerId(enc.equipLocalId)!.numeroSorteig;
+          final nv = t.equipPerId(enc.equipVisitantId)!.numeroSorteig;
+          final parell = [nl, nv]..sort();
+          final List<String> res;
+          if (parell[0] == 1 && parell[1] == 5) {
+            res = nl == 5 ? ['1', '1', '1', '1'] : ['0', '0', '0', '0'];
+          } else if (parell.contains(1)) {
+            // L'1 guanya 2½–1½: si és visitant, el local només treu 1½.
+            res = nl == 1 ? ['1', '1', '½', '0'] : ['1', '½', '0', '0'];
+          } else {
+            res = ['1', '0', '1', '0'];
+          }
+          for (var i = 0; i < enc.taulers.length; i++) {
+            enc.taulers[i].resultat = res[i];
+          }
+        }
+      }
+      return t;
+    }
+
+    test('per match mana el guanyador d\'encontres; per tauler, el total', () {
+      final t = escenariDoble();
+      t.metode = MetodeClassificacio.perMatch;
+      final perMatch = calculaClassificacio(t);
+      expect(perMatch.first.equip.numeroSorteig, 1);
+      expect(perMatch.first.ptsEquip, 8); // 3 victòries + la victòria del descans
+
+      t.metode = MetodeClassificacio.perTauler;
+      final perTauler = calculaClassificacio(t);
+      expect(perTauler.first.equip.numeroSorteig, 5);
+      expect(perTauler.first.ptsTauler, 14); // 10 de taulers + 4 del descans
+      // Empatats a 7½ (1,2,3,4): el directe posa l'1 primer del grup.
+      expect(perTauler[1].equip.numeroSorteig, 1);
+      expect(perTauler[1].puntsDirecte, 7.5);
+    });
+
+    test('al mètode per tauler el descans compta com el màxim de taulers', () {
+      final t = Torneig.nou()..metode = MetodeClassificacio.perTauler;
+      generaBerger(t);
+      for (final tab in t.rondes.first.encontres.first.taulers) {
+        tab.resultat = '1';
+      }
+      final files = calculaClassificacio(t, finsRonda: 1);
+      final descansa = files.firstWhere(
+        (f) => f.equip.id == t.rondes.first.equipDescansaId,
+      );
+      expect(descansa.descansos, 1);
+      expect(descansa.ptsTauler, t.taulers.toDouble());
+    });
+
+    test('JSON: antic sense camp = perMatch; nou conserva perTauler', () {
+      final antic = Torneig.deJson({
+        'versio': 1,
+        'torneig': {'nom': 'Antic'},
+        'equips': [
+          {'id': 'e1', 'jugadors': []},
+          {'id': 'e2', 'jugadors': []},
+        ],
+        'rondes': [],
+      });
+      expect(antic.metode, MetodeClassificacio.perMatch);
+
+      final t = Torneig.nou()..metode = MetodeClassificacio.perTauler;
+      final restaurat = Torneig.deJson(jsonDecode(jsonEncode(t.toJson())));
+      expect(restaurat.metode, MetodeClassificacio.perTauler);
+    });
+
+    test('exportació perTauler: capçaleres amb Directe i camp mètode', () {
+      final t = escenariDoble()..metode = MetodeClassificacio.perTauler;
+      final pub = exportacioPublicacio(t);
+      expect(pub['metodeClassificacio'], 'perTauler');
+      final header = (pub['classificacions']['5'] as List).first as List;
+      expect(header, contains('Pts tauler'));
+      expect(header, contains('Directe'));
+      expect(header, isNot(contains('Pts equip')));
+    });
+  });
 }

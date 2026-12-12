@@ -114,19 +114,31 @@ void _comprova(Torneig t) {
 }
 
 // ---------------------------------------------------------------------------
-// Clasificación
+// Classificació
 // ---------------------------------------------------------------------------
 
 class FilaClassificacio {
   FilaClassificacio(this.equip);
   final Equip equip;
+
+  /// Punts d'encontre (2/1/0): criteri principal del mètode perMatch.
   double ptsEquip = 0;
+
+  /// Suma de punts de tauler: criteri principal del mètode perTauler.
   double ptsTauler = 0;
   int guanyats = 0;
   int empatats = 0;
   int perduts = 0;
   int descansos = 0;
+
+  /// Sonneborn-Berger per punts d'equip (mètode perMatch).
   double sonnenborn = 0;
+
+  /// Sonneborn-Berger per punts de tauler (mètode perTauler).
+  double sonnenbornTauler = 0;
+
+  /// Punts de tauler només contra els equips empatats a totals (perTauler).
+  double puntsDirecte = 0;
 }
 
 List<FilaClassificacio> calculaClassificacio(Torneig t, {int? finsRonda}) {
@@ -141,7 +153,13 @@ List<FilaClassificacio> calculaClassificacio(Torneig t, {int? finsRonda}) {
         files.containsKey(descansa) &&
         (ronda.tancada || ronda.encontres.any((e) => e.complet))) {
       final f = files[descansa]!;
-      f.ptsEquip += 2; // el descans compta com a victòria d'encontre
+      if (t.metode == MetodeClassificacio.perTauler) {
+        // Al mètode per tauler el descans compta com el màxim de taulers
+        // (com un 4–0), perquè no penalitzi qui descansa.
+        f.ptsTauler += t.taulers;
+      } else {
+        f.ptsEquip += 2; // el descans compta com a victòria d'encontre
+      }
       f.descansos++;
     }
     for (final enc in ronda.encontres) {
@@ -190,14 +208,72 @@ List<FilaClassificacio> calculaClassificacio(Torneig t, {int? finsRonda}) {
     }
   }
 
+  // Sonneborn-Berger de tauler: punts de tauler totals dels rivals guanyats
+  // + meitat dels empatats (mètode perTauler).
+  for (final ronda in rondes) {
+    for (final enc in ronda.encontres) {
+      final pl = enc.puntsLocal;
+      final pv = enc.puntsVisitant;
+      if (pl == null || pv == null) continue;
+      final fl = files[enc.equipLocalId];
+      final fv = files[enc.equipVisitantId];
+      if (fl == null || fv == null) continue;
+      if (pl > pv) {
+        fl.sonnenbornTauler += fv.ptsTauler;
+      } else if (pl < pv) {
+        fv.sonnenbornTauler += fl.ptsTauler;
+      } else {
+        fl.sonnenbornTauler += fv.ptsTauler / 2;
+        fv.sonnenbornTauler += fl.ptsTauler / 2;
+      }
+    }
+  }
+
+  // Directe (mètode perTauler): per a cada grup d'equips empatats a punts
+  // totals de tauler, els punts de tauler aconseguits només contra els
+  // altres equips del mateix grup.
+  if (t.metode == MetodeClassificacio.perTauler) {
+    final grups = <double, List<String>>{};
+    for (final f in files.values) {
+      (grups[f.ptsTauler] ??= []).add(f.equip.id);
+    }
+    for (final grup in grups.values) {
+      if (grup.length < 2) continue;
+      final delGrup = grup.toSet();
+      for (final ronda in rondes) {
+        for (final enc in ronda.encontres) {
+          if (!delGrup.contains(enc.equipLocalId) ||
+              !delGrup.contains(enc.equipVisitantId)) {
+            continue;
+          }
+          final pl = enc.puntsLocal;
+          final pv = enc.puntsVisitant;
+          if (pl == null || pv == null) continue;
+          files[enc.equipLocalId]!.puntsDirecte += pl;
+          files[enc.equipVisitantId]!.puntsDirecte += pv;
+        }
+      }
+    }
+  }
+
   final llista = files.values.toList();
   llista.sort((a, b) {
-    var c = b.ptsEquip.compareTo(a.ptsEquip);
-    if (c != 0) return c;
-    c = b.ptsTauler.compareTo(a.ptsTauler);
-    if (c != 0) return c;
-    c = b.sonnenborn.compareTo(a.sonnenborn);
-    if (c != 0) return c;
+    var c = 0;
+    if (t.metode == MetodeClassificacio.perTauler) {
+      c = b.ptsTauler.compareTo(a.ptsTauler);
+      if (c != 0) return c;
+      c = b.puntsDirecte.compareTo(a.puntsDirecte);
+      if (c != 0) return c;
+      c = b.sonnenbornTauler.compareTo(a.sonnenbornTauler);
+      if (c != 0) return c;
+    } else {
+      c = b.ptsEquip.compareTo(a.ptsEquip);
+      if (c != 0) return c;
+      c = b.ptsTauler.compareTo(a.ptsTauler);
+      if (c != 0) return c;
+      c = b.sonnenborn.compareTo(a.sonnenborn);
+      if (c != 0) return c;
+    }
     c = b.guanyats.compareTo(a.guanyats);
     if (c != 0) return c;
     c = b.equip.sumaElo.compareTo(a.equip.sumaElo);
@@ -207,6 +283,35 @@ List<FilaClassificacio> calculaClassificacio(Torneig t, {int? finsRonda}) {
     return na.compareTo(nb);
   });
   return llista;
+}
+
+/// Títol llegible de cada mètode de classificació.
+String titolMetode(MetodeClassificacio m) => switch (m) {
+  MetodeClassificacio.perMatch => 'Per match (punts d\'encontre)',
+  MetodeClassificacio.perTauler => 'Per punts totals de tauler',
+};
+
+/// Ajuda del mètode seleccionat: com es calcula i com es desempaten.
+/// La fan servir el panell contextual de Configuració, la pantalla
+/// Classificació i la secció Ajuda, perquè el text no es contradigui mai.
+List<String> ajudaMetode(MetodeClassificacio m, int taulers) {
+  final meitat = formatPunts(taulers / 2);
+  final minimaGuanyadora = formatPunts(taulers / 2 + 0.5);
+  final minimaPerdedora = formatPunts(taulers / 2 - 0.5);
+  if (m == MetodeClassificacio.perMatch) {
+    return [
+      'Es compta per encontre (match): guanyar l\'encontre —treure més punts de tauler que el rival— són 2 punts d\'equip; empatar-ne, 1 per a cada equip.',
+      'Amb $taulers taulers: l\'empat és $meitat–$meitat i la victòria més petita és $minimaGuanyadora–$minimaPerdedora.',
+      'El descans compta com a victòria d\'encontre: 2 punts d\'equip.',
+      'Desempats, en aquest ordre: punts totals de tauler → Sonneborn-Berger (punts d\'equip dels rivals guanyats i la meitat dels empatats) → victòries d\'encontre → suma d\'Elo → número de sorteig.',
+    ];
+  }
+  return [
+    'No hi ha punts d\'encontre: la classificació és la suma de tots els punts de tauler guanyats en tot el torneig (1 per tauler guanyat, ½ per taules).',
+    'Amb $taulers taulers, guanyar 2½–1½ suma 2½, i un descans compta com el màxim —${formatPunts(taulers.toDouble())}–0— perquè no penalitzi qui descansa.',
+    'Desempats, en aquest ordre: directe (punts de tauler aconseguits només contra els equips amb els mateixos punts totals) → Sonneborn-Berger de tauler (punts de tauler totals dels rivals guanyats i la meitat dels empatats) → victòries d\'encontre → suma d\'Elo → número de sorteig.',
+    'Exemple: guanyar tres encontres per 2½–1½ i perdre un 0–4 dona 7½ punts de tauler; empatar els quatre a 2–2 dona 8 i guanya en aquest mètode, encara que al mètode per match perdria (4 punts contra 6).',
+  ];
 }
 
 // ---------------------------------------------------------------------------
@@ -529,7 +634,7 @@ Ronda generaRondaSuissa(Torneig t) {
 }
 
 // ---------------------------------------------------------------------------
-// Exportación para la web (pair_chess.json)
+// Exportació per a la web (pair_chess.json)
 // ---------------------------------------------------------------------------
 
 Map<String, dynamic> exportacioPublicacio(Torneig t) {
@@ -609,32 +714,61 @@ Map<String, dynamic> exportacioPublicacio(Torneig t) {
 
     if (rondes.any((r) => r.numero <= ronda.numero && r.complet)) {
       final files = calculaClassificacio(t, finsRonda: ronda.numero);
+      final perTauler = t.metode == MetodeClassificacio.perTauler;
       classificacionsMap['${ronda.numero}'] = <List<String>>[
-        [
-          'Pos',
-          'Nº sorteig',
-          'Equip',
-          'Pts equip',
-          'Pts tauler',
-          'G',
-          'E',
-          'P',
-          'Descansos',
-          'Desempat',
-        ],
-        for (var i = 0; i < files.length; i++)
+        if (perTauler)
           [
-            '${i + 1}',
-            numDe(files[i].equip.id),
-            etiquetaEquip(t, files[i].equip),
-            formatPunts(files[i].ptsEquip),
-            formatPunts(files[i].ptsTauler),
-            '${files[i].guanyats}',
-            '${files[i].empatats}',
-            '${files[i].perduts}',
-            '${files[i].descansos}',
-            formatPunts(files[i].sonnenborn),
+            'Pos',
+            'Nº sorteig',
+            'Equip',
+            'Pts tauler',
+            'G',
+            'E',
+            'P',
+            'Descansos',
+            'Directe',
+            'Desempat',
+          ]
+        else
+          [
+            'Pos',
+            'Nº sorteig',
+            'Equip',
+            'Pts equip',
+            'Pts tauler',
+            'G',
+            'E',
+            'P',
+            'Descansos',
+            'Desempat',
           ],
+        for (var i = 0; i < files.length; i++)
+          if (perTauler)
+            [
+              '${i + 1}',
+              numDe(files[i].equip.id),
+              etiquetaEquip(t, files[i].equip),
+              formatPunts(files[i].ptsTauler),
+              '${files[i].guanyats}',
+              '${files[i].empatats}',
+              '${files[i].perduts}',
+              '${files[i].descansos}',
+              formatPunts(files[i].puntsDirecte),
+              formatPunts(files[i].sonnenbornTauler),
+            ]
+          else
+            [
+              '${i + 1}',
+              numDe(files[i].equip.id),
+              etiquetaEquip(t, files[i].equip),
+              formatPunts(files[i].ptsEquip),
+              formatPunts(files[i].ptsTauler),
+              '${files[i].guanyats}',
+              '${files[i].empatats}',
+              '${files[i].perduts}',
+              '${files[i].descansos}',
+              formatPunts(files[i].sonnenborn),
+            ],
       ];
     }
   }
@@ -642,6 +776,7 @@ Map<String, dynamic> exportacioPublicacio(Torneig t) {
   return {
     'versio': Torneig.versio,
     'torneig': t.nomVisible,
+    'metodeClassificacio': t.metode.name,
     'equips': equipsRows,
     'rondes': rondesMap,
     'classificacions': classificacionsMap,
