@@ -4,16 +4,16 @@ import '../estils.dart';
 import '../models.dart';
 import '../motor.dart';
 
-const _resultats = ['', '1', '½', '0', '+', '-', '0-0'];
-const _etiquetes = {
-  '': '—',
-  '1': '1',
-  '½': '½',
-  '0': '0',
-  '+': '+',
-  '-': '-',
-  '0-0': '0-0',
-};
+/// Opcions del desplegable de resultat de cada tauler: (valor intern, text).
+const _opcionsResultat = [
+  ('', '—'),
+  ('1', '1-0'),
+  ('½', '½-½'),
+  ('0', '0-1'),
+  ('+', '1-0 +'),
+  ('-', '0-1 -'),
+  ('0-0', '0-0'),
+];
 
 class RondesPantalla extends StatefulWidget {
   const RondesPantalla({
@@ -332,21 +332,37 @@ class _RondesPantallaState extends State<RondesPantalla> {
                     style: const TextStyle(fontSize: 13, color: titol),
                   ),
                 ),
-                Wrap(
-                  spacing: 4,
-                  children: [
-                    for (final r in _resultats)
-                      ChoiceChip(
-                        label: Text(_etiquetes[r]!),
-                        selected: tab.resultat == r,
-                        onSelected: bloquejat
-                            ? null
-                            : (sel) {
-                                tab.resultat = sel ? r : '';
-                                _refresca();
-                              },
-                      ),
-                  ],
+                SizedBox(
+                  width: 104,
+                  child: DropdownButton<String>(
+                    value: tab.resultat,
+                    isDense: true,
+                    isExpanded: true,
+                    icon: const Icon(
+                      Icons.arrow_drop_down,
+                      color: pri,
+                      size: 20,
+                    ),
+                    underline: Container(
+                      height: 1,
+                      color: pri.withValues(alpha: .35),
+                    ),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: tab.resultat.isEmpty ? textCol : pri,
+                    ),
+                    items: [
+                      for (final (valor, etiqueta) in _opcionsResultat)
+                        DropdownMenuItem(value: valor, child: Text(etiqueta)),
+                    ],
+                    onChanged: bloquejat
+                        ? null
+                        : (v) {
+                            tab.resultat = v ?? '';
+                            _refresca();
+                          },
+                  ),
                 ),
                 Expanded(
                   child: Row(
