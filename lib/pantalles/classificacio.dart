@@ -84,7 +84,7 @@ class ClassificacioPantalla extends StatelessWidget {
                                 : i == 1
                                 ? const Color(0xFFBDBDBD)
                                 : i == 2
-                                ? const Color(0xFFCD7F32)
+                                ? const Color(0xFFB76E79) // or rosa, com la tercera torre
                                 : suau,
                             child: Text(
                               '${i + 1}',
