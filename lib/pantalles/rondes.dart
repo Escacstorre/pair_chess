@@ -360,6 +360,7 @@ class _RondesPantallaState extends State<RondesPantalla> {
                     value: tab.resultat,
                     isDense: true,
                     isExpanded: true,
+                    alignment: Alignment.center,
                     icon: const Icon(
                       Icons.arrow_drop_down,
                       color: pri,
@@ -372,7 +373,7 @@ class _RondesPantallaState extends State<RondesPantalla> {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: tab.resultat.isEmpty ? textCol : pri,
+                      color: pri,
                     ),
                     items: [
                       for (final (valor, etiqueta) in _opcionsResultat)
@@ -380,13 +381,10 @@ class _RondesPantallaState extends State<RondesPantalla> {
                           value: valor,
                           child: Text(
                             etiqueta,
+                            textAlign: TextAlign.center,
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: valor.isEmpty
-                                  ? textCol
-                                  : (valor == '+' || valor == '-')
-                                  ? titol
-                                  : pri,
+                              color: pri,
                             ),
                           ),
                         ),
