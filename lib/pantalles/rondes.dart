@@ -379,12 +379,17 @@ class _RondesPantallaState extends State<RondesPantalla> {
                       for (final (valor, etiqueta) in _opcionsResultat)
                         DropdownMenuItem(
                           value: valor,
-                          child: Text(
-                            etiqueta,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: pri,
+                          // Amplada fixa centrada: el DropdownButton centra
+                          // l'ítem dins d'aquesta caixa, no dins de la pastilla.
+                          child: SizedBox(
+                            width: 68,
+                            child: Text(
+                              etiqueta,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: pri,
+                              ),
                             ),
                           ),
                         ),
