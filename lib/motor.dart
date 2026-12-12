@@ -285,6 +285,11 @@ List<FilaClassificacio> calculaClassificacio(Torneig t, {int? finsRonda}) {
   return llista;
 }
 
+/// Índex de la primera ronda no tancada (la que s'ha d'obrir per defecte
+/// a la pantalla de rondes), o −1 si totes són tancades.
+int indexPrimeraRondaOberta(Torneig t) =>
+    t.rondes.indexWhere((r) => !r.tancada);
+
 /// Títol llegible de cada mètode de classificació.
 String titolMetode(MetodeClassificacio m) => switch (m) {
   MetodeClassificacio.perMatch => 'Per match (punts d\'encontre)',

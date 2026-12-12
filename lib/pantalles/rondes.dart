@@ -158,7 +158,14 @@ class _RondesPantallaState extends State<RondesPantalla> {
           )
         else
           for (var i = 0; i < t.rondes.length; i++) ...[
-            _targetaRonda(t, t.rondes[i], i == t.rondes.length - 1),
+            _targetaRonda(
+              t,
+              t.rondes[i],
+              // S'obre per defecte la primera ronda no tancada (en curs);
+              // si totes són tancades, l'última.
+              (indexPrimeraRondaOberta(t) == -1 && i == t.rondes.length - 1) ||
+                  i == indexPrimeraRondaOberta(t),
+            ),
             const SizedBox(height: 12),
           ],
       ],
@@ -174,6 +181,8 @@ class _RondesPantallaState extends State<RondesPantalla> {
       child: Material(
         type: MaterialType.transparency,
         child: ExpansionTile(
+          // La clau canvia en tancar la ronda perquè s'obri la següent.
+          key: ValueKey('ronda-${ronda.numero}-$expandedInicial'),
           initiallyExpanded: expandedInicial,
           title: Text(
             'Ronda ${ronda.numero}'

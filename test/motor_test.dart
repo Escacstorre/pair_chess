@@ -313,6 +313,20 @@ void main() {
       expect(rondes.every((r) => r.equipDescansaId == null), isTrue);
     });
 
+    test('la ronda oberta per defecte és la primera no tancada', () {
+      final t = Torneig.nou();
+      generaBerger(t);
+      expect(indexPrimeraRondaOberta(t), 0);
+      t.rondes[0].tancada = true;
+      expect(indexPrimeraRondaOberta(t), 1);
+      t.rondes[1].tancada = true;
+      expect(indexPrimeraRondaOberta(t), 2);
+      for (final r in t.rondes) {
+        r.tancada = true;
+      }
+      expect(indexPrimeraRondaOberta(t), -1);
+    });
+
     test('amb noms escrits, les etiquetes són els noms', () {
       final t = torneigAmbEquips(3);
       expect(etiquetaEquip(t, t.equips[1]), 'Equip 2');
@@ -353,7 +367,10 @@ void main() {
       t.metode = MetodeClassificacio.perMatch;
       final perMatch = calculaClassificacio(t);
       expect(perMatch.first.equip.numeroSorteig, 1);
-      expect(perMatch.first.ptsEquip, 8); // 3 victòries + la victòria del descans
+      expect(
+        perMatch.first.ptsEquip,
+        8,
+      ); // 3 victòries + la victòria del descans
 
       t.metode = MetodeClassificacio.perTauler;
       final perTauler = calculaClassificacio(t);
