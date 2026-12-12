@@ -125,7 +125,7 @@ class AjudaPantalla extends StatelessWidget {
             '1-0 — guanya el jugador de l\'esquerra (el local del tauler).',
             '½-½ — taules.',
             '0-1 — perd el jugador de l\'esquerra.',
-            '1-0 + / 0-1 - — incompareixença (compta com a 1-0 / 0-1).',
+            '+ − / − + — incompareixença (compta com a victòria 1-0 / 0-1).',
             '0-0 — cap dels dos juga aquell tauler (0 punts per a tothom).',
             'El resultat de l\'encontre és la suma dels taulers (p. ex. 2½–1½) i només es compta quan tots els taulers tenen resultat.',
           ]),

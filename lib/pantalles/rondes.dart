@@ -10,8 +10,8 @@ const _opcionsResultat = [
   ('1', '1-0'),
   ('½', '½-½'),
   ('0', '0-1'),
-  ('+', '1-0 +'),
-  ('-', '0-1 -'),
+  ('+', '+ −'),
+  ('-', '− +'),
   ('0-0', '0-0'),
 ];
 
@@ -376,7 +376,20 @@ class _RondesPantallaState extends State<RondesPantalla> {
                     ),
                     items: [
                       for (final (valor, etiqueta) in _opcionsResultat)
-                        DropdownMenuItem(value: valor, child: Text(etiqueta)),
+                        DropdownMenuItem(
+                          value: valor,
+                          child: Text(
+                            etiqueta,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: valor.isEmpty
+                                  ? textCol
+                                  : (valor == '+' || valor == '-')
+                                  ? titol
+                                  : pri,
+                            ),
+                          ),
+                        ),
                     ],
                     onChanged: bloquejat
                         ? null
